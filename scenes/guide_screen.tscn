@@ -1,0 +1,642 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/guide_screen.gd" id="1_guide"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/room_panorama.png" id="2_pano"]
+[ext_resource type="Script" path="res://scripts/comic_panel_decor.gd" id="3_decor"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icon_mosquito.png" id="4_std"]
+[ext_resource type="Texture2D" path="res://assets/sprites/speed_goggles.png" id="5_spd"]
+[ext_resource type="Texture2D" path="res://assets/sprites/armor_helmet.png" id="6_arm"]
+[ext_resource type="Texture2D" path="res://assets/sprites/golden_crown.png" id="7_gld"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+bg_color = Color(0.09, 0.14, 0.19, 0.97)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.04, 0.05, 0.07, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0.02, 0.03, 0.05, 0.92)
+shadow_size = 0
+shadow_offset = Vector2(7, 8)
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_header"]
+bg_color = Color(0.08, 0.27, 0.36, 1)
+border_width_bottom = 4
+border_color = Color(0.04, 0.05, 0.07, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_footer"]
+bg_color = Color(0.07, 0.12, 0.17, 0.98)
+border_width_top = 4
+border_color = Color(0.04, 0.05, 0.07, 1)
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_badge"]
+bg_color = Color(0.08, 0.28, 0.37, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.04, 0.05, 0.07, 1)
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+shadow_color = Color(0.02, 0.03, 0.05, 0.9)
+shadow_size = 0
+shadow_offset = Vector2(3, 4)
+content_margin_left = 18.0
+content_margin_top = 5.0
+content_margin_right = 18.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_inner"]
+bg_color = Color(0.13, 0.2, 0.27, 0.98)
+border_width_left = 5
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.04, 0.05, 0.07, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0.02, 0.03, 0.05, 0.88)
+shadow_size = 0
+shadow_offset = Vector2(3, 4)
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+
+[node name="GuideScreen" type="Control" groups=["pf_scene"]]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_guide")
+
+[node name="Bg" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_pano")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.05, 0.08, 0.12, 0.64)
+
+[node name="UI" type="CanvasLayer" parent="."]
+layer = 20
+
+[node name="Margin" type="MarginContainer" parent="UI"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 18
+
+[node name="Card" type="PanelContainer" parent="UI/Margin"]
+custom_minimum_size = Vector2(820, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 3
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="BgDecor" type="Control" parent="UI/Margin/Card"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_decor")
+decor_mode = 1
+accent_color = Color(1, 0.82, 0.14, 1)
+secondary_color = Color(0.24, 0.78, 0.88, 1)
+
+[node name="RootVBox" type="VBoxContainer" parent="UI/Margin/Card"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 1
+theme_override_constants/separation = 0
+
+[node name="HeaderBanner" type="PanelContainer" parent="UI/Margin/Card/RootVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_header")
+
+[node name="HeaderDecor" type="Control" parent="UI/Margin/Card/RootVBox/HeaderBanner"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_decor")
+decor_mode = 0
+accent_color = Color(1, 0.82, 0.14, 1)
+
+[node name="HeaderMargin" type="MarginContainer" parent="UI/Margin/Card/RootVBox/HeaderBanner"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 18
+
+[node name="HeadingLabel" type="Label" parent="UI/Margin/Card/RootVBox/HeaderBanner/HeaderMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.14, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 1)
+theme_override_constants/outline_size = 9
+theme_override_font_sizes/font_size = 50
+text = "ANLEITUNG"
+horizontal_alignment = 1
+
+[node name="BodyScroll" type="ScrollContainer" parent="UI/Margin/Card/RootVBox"]
+clip_contents = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 1
+follow_focus = true
+scroll_deadzone = 10
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+
+[node name="BodyMargin" type="MarginContainer" parent="UI/Margin/Card/RootVBox/BodyScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 36
+
+[node name="VBox" type="VBoxContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_override_constants/separation = 14
+
+[node name="ControlsBadge" type="PanelContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
+
+[node name="Label" type="Label" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/ControlsBadge"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.24, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 24
+text = "STEUERUNG"
+horizontal_alignment = 1
+
+[node name="ControlsCard" type="PanelContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_inner")
+
+[node name="VBox" type="VBoxContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/ControlsCard"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 8
+
+[node name="ArTitle" type="Label" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/ControlsCard/VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.35, 0.96, 0.56, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 21
+text = "AR-KAMERA-MODUS"
+autowrap_mode = 3
+
+[node name="ArBody" type="Label" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/ControlsCard/VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.92, 0.96, 0.99, 1)
+theme_override_font_sizes/font_size = 16
+text = "Bewege dein Handy oder deine Kamera im Raum..."
+autowrap_mode = 3
+
+[node name="RoomTitle" type="Label" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/ControlsCard/VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.28, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 21
+text = "ZIMMER-MODUS (OHNE KAMERA)"
+autowrap_mode = 3
+
+[node name="RoomBody" type="Label" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/ControlsCard/VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.92, 0.96, 0.99, 1)
+theme_override_font_sizes/font_size = 16
+text = "Touch & Desktop Steuerung..."
+autowrap_mode = 3
+
+[node name="MosquitosBadge" type="PanelContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
+
+[node name="Label" type="Label" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/MosquitosBadge"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.24, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 24
+text = "MÜCKEN-ARTEN"
+horizontal_alignment = 1
+
+[node name="MosquitosGrid" type="GridContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+columns = 2
+
+[node name="StdCard" type="PanelContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/MosquitosGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_inner")
+
+[node name="HBox" type="HBoxContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/MosquitosGrid/StdCard"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/MosquitosGrid/StdCard/HBox"]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("4_std")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TextVBox" type="VBoxContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/MosquitosGrid/StdCard/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_override_constants/separation = 4
+
+[node name="TopRow" type="HBoxContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/MosquitosGrid/StdCard/HBox/TextVBox"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 8
+
+[node name="Name" type="Label" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/MosquitosGrid/StdCard/HBox/TextVBox/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.22, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 20
+text = "Standard-Mücke"
+autowrap_mode = 3
+
+[node name="Points" type="Label" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/MosquitosGrid/StdCard/HBox/TextVBox/TopRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.65, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 19
+text = "100 PKT"
+
+[node name="Desc" type="Label" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/MosquitosGrid/StdCard/HBox/TextVBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.9, 0.94, 0.98, 1)
+theme_override_font_sizes/font_size = 15
+text = "Klassische gelbe Mücke."
+autowrap_mode = 3
+
+[node name="SpdCard" type="PanelContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/MosquitosGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_inner")
+
+[node name="HBox" type="HBoxContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/MosquitosGrid/SpdCard"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/MosquitosGrid/SpdCard/HBox"]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("5_spd")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TextVBox" type="VBoxContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/MosquitosGrid/SpdCard/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_override_constants/separation = 4
+
+[node name="TopRow" type="HBoxContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/MosquitosGrid/SpdCard/HBox/TextVBox"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 8
+
+[node name="Name" type="Label" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/MosquitosGrid/SpdCard/HBox/TextVBox/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.32, 0.96, 0.52, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 20
+text = "Flitzer-Mücke"
+autowrap_mode = 3
+
+[node name="Points" type="Label" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/MosquitosGrid/SpdCard/HBox/TextVBox/TopRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.65, 1, 0.78, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 19
+text = "200 PKT"
+
+[node name="Desc" type="Label" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/MosquitosGrid/SpdCard/HBox/TextVBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.9, 0.94, 0.98, 1)
+theme_override_font_sizes/font_size = 15
+text = "Grüne Flitzer-Mücke."
+autowrap_mode = 3
+
+[node name="ArmCard" type="PanelContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/MosquitosGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_inner")
+
+[node name="HBox" type="HBoxContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/MosquitosGrid/ArmCard"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/MosquitosGrid/ArmCard/HBox"]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("6_arm")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TextVBox" type="VBoxContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/MosquitosGrid/ArmCard/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_override_constants/separation = 4
+
+[node name="TopRow" type="HBoxContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/MosquitosGrid/ArmCard/HBox/TextVBox"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 8
+
+[node name="Name" type="Label" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/MosquitosGrid/ArmCard/HBox/TextVBox/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.48, 0.68, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 20
+text = "Panzer-Brummer"
+autowrap_mode = 3
+
+[node name="Points" type="Label" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/MosquitosGrid/ArmCard/HBox/TextVBox/TopRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.75, 0.86, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 19
+text = "300 PKT"
+
+[node name="Desc" type="Label" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/MosquitosGrid/ArmCard/HBox/TextVBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.9, 0.94, 0.98, 1)
+theme_override_font_sizes/font_size = 15
+text = "Gepanzerter Brummer."
+autowrap_mode = 3
+
+[node name="GldCard" type="PanelContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/MosquitosGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_inner")
+
+[node name="HBox" type="HBoxContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/MosquitosGrid/GldCard"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/MosquitosGrid/GldCard/HBox"]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("7_gld")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TextVBox" type="VBoxContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/MosquitosGrid/GldCard/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_override_constants/separation = 4
+
+[node name="TopRow" type="HBoxContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/MosquitosGrid/GldCard/HBox/TextVBox"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 8
+
+[node name="Name" type="Label" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/MosquitosGrid/GldCard/HBox/TextVBox/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.78, 0.16, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 20
+text = "Gold-Königin"
+autowrap_mode = 3
+
+[node name="Points" type="Label" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/MosquitosGrid/GldCard/HBox/TextVBox/TopRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.45, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 19
+text = "500 PKT"
+
+[node name="Desc" type="Label" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/MosquitosGrid/GldCard/HBox/TextVBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.9, 0.94, 0.98, 1)
+theme_override_font_sizes/font_size = 15
+text = "Seltene Gold-Königin."
+autowrap_mode = 3
+
+[node name="ModesBadge" type="PanelContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
+
+[node name="Label" type="Label" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/ModesBadge"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.24, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 24
+text = "SPIELMODI"
+horizontal_alignment = 1
+
+[node name="ModesCard" type="PanelContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_inner")
+
+[node name="VBox" type="VBoxContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/ModesCard"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 8
+
+[node name="TimedTitle" type="Label" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/ModesCard/VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.84, 0.2, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 21
+text = "60-SEKUNDEN-JAGD"
+autowrap_mode = 3
+
+[node name="TimedBody" type="Label" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/ModesCard/VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.92, 0.96, 0.99, 1)
+theme_override_font_sizes/font_size = 16
+text = "Sammle in 60 Sekunden Punkte..."
+autowrap_mode = 3
+
+[node name="TaTitle" type="Label" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/ModesCard/VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.36, 0.78, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 21
+text = "ZEITJAGD (15 MÜCKEN & PARANOIA)"
+autowrap_mode = 3
+
+[node name="TaBody" type="Label" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/ModesCard/VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.92, 0.96, 0.99, 1)
+theme_override_font_sizes/font_size = 16
+text = "Erwische alle 15 Mücken..."
+autowrap_mode = 3
+
+[node name="FooterBanner" type="PanelContainer" parent="UI/Margin/Card/RootVBox"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_footer")
+
+[node name="FooterMargin" type="MarginContainer" parent="UI/Margin/Card/RootVBox/FooterBanner"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 14
+
+[node name="ButtonGrid" type="GridContainer" parent="UI/Margin/Card/RootVBox/FooterBanner/FooterMargin"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 12
+columns = 2
+
+[node name="TutorialButton" type="Button" parent="UI/Margin/Card/RootVBox/FooterBanner/FooterMargin/ButtonGrid"]
+custom_minimum_size = Vector2(240, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "TUTORIAL STARTEN"
+
+[node name="BackButton" type="Button" parent="UI/Margin/Card/RootVBox/FooterBanner/FooterMargin/ButtonGrid"]
+custom_minimum_size = Vector2(240, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "ZURÜCK"

@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""Checks whether our fixes are still part of the project after a Pillowfort update.
+
+  python3 local/fixes.py           only check, changes nothing
+  python3 local/fixes.py --apply   restore missing fixes (backup in local/backup)
+
+The fixes are read from pillowfort-prompt.md, so that file is the only place to maintain them.
+"""
+import re
+import shutil
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PROMPT = (ROOT / "pillowfort-prompt.md").read_text(encoding="utf-8")
+CAMERA = ROOT / "scripts/camera_feed_controller.gd"
+ARENA = ROOT / "scripts/game_arena.gd"
+CODE = r"```gdscript\n(.*?)\n```"
+FUNC = r"(?m)^(?:static )?func "
+
+
+def functions(code):
+    """Splits code into {name: (doc comment, function text)}."""
+    result, starts = {}, [m.start() for m in re.finditer(FUNC, code)]
+    for i, start in enumerate(starts):
+        text = code[start:starts[i + 1] if i + 1 < len(starts) else len(code)]
+        # The function ends before the next unindented line (doc comment, variable, ...)
+        lines = text.split("\n")
+        end, open_brackets = 1, lines[0].count("(") - lines[0].count(")")
+        while end < len(lines) and (open_brackets > 0 or not lines[end] or lines[end][0] == "\t"):
+            open_brackets += lines[end].count("(") - lines[end].count(")") if open_brackets > 0 else 0
+            end += 1
+        doc = re.search(r"((?:^##[^\n]*\n)*)\Z", code[:start], re.M).group(1)
+        name = re.match(r"(?:static )?func (\w+)", text).group(1)
+        result[name] = (doc, "\n".join(lines[:end]).rstrip())
+    return result
+
+
+def contains_lines(text, wanted):
+    """True if all lines are there in the same order. Additional lines are allowed."""
+    lines = iter(text.split("\n"))
+    return all(any(line == have for have in lines) for line in wanted.split("\n"))
+
+
+def handle_edits(code, report):
+    pattern = (r"\*\*([A-Z])\.\*\*(?:(?!\*\*[A-Z]\.\*\*).)*?Find:\n" + CODE + r"\nReplace with:\n" + CODE)
+    edits = re.findall(pattern, PROMPT, re.S)
+    if len(edits) != 10:
+        sys.exit("pillowfort-prompt.md: expected 10 find/replace edits, found %d" % len(edits))
+    for name, old, new in edits:
+        if new in code:
+            report("ok", "edit " + name)
+        elif code.count(old + "\n") == 1:
+            code = code.replace(old + "\n", new + "\n")
+            report("missing", "edit " + name)
+        else:
+            report("manual", "edit %s: neither the old nor the new code was found" % name)
+    if "_prev_luma" in code:
+        code = code.replace("_prev_luma.clear()", "_ref_luma.clear()")
+        report("missing", "edit F")
+    return code
+
+
+def handle_functions(code, wanted, report):
+    for name, (doc, text) in functions(wanted).items():
+        current = functions(code).get(name)
+        if current is None:
+            code = code.rstrip("\n") + "\n\n\n" + doc + text + "\n"
+            report("missing", "function " + name)
+        elif current[1] == text:
+            report("ok", "function " + name)
+        elif contains_lines(current[1], text):
+            report("extended", "function " + name)
+        else:
+            code = code.replace(current[1], text, 1)
+            report("missing", "function %s (was different)" % name)
+    return code
+
+
+def main():
+    apply = "--apply" in sys.argv[1:]
+    counts = dict.fromkeys(("ok", "extended", "missing", "manual"), 0)
+    labels = {"ok": "OK       ", "extended": "OK, extended by Pillowfort ",
+              "missing": "RESTORED " if apply else "MISSING  ", "manual": "MANUAL   "}
+
+    def report(state, text):
+        counts[state] += 1
+        print("  " + labels[state] + text)
+
+    def block(marker):
+        return re.search(marker + r"[^\n]*\n" + CODE, PROMPT, re.S).group(1)
+
+    results = {}
+    print(CAMERA.relative_to(ROOT))
+    code = handle_edits(CAMERA.read_text(encoding="utf-8"), report)
+    results[CAMERA] = handle_functions(code, block(r"\*\*L\.\*\*") + "\n\n\n" + block(r"\*\*M\.\*\*"), report)
+    print(ARENA.relative_to(ROOT))
+    results[ARENA] = handle_functions(ARENA.read_text(encoding="utf-8"), block("Replace the function `_on_camera_motion_delta`"), report)
+
+    print("export_presets.cfg")
+    preset = ROOT / "export_presets.cfg"
+    if preset.exists() and 'include_filter="*.json"' in preset.read_text(encoding="utf-8"):
+        report("ok", "web export preset")
+    else:
+        report("manual", "web export preset missing or without *.json, see local/UPDATE.md")
+
+    print("local/pillowfort_bridge.js")
+    provided = (ROOT / "local/pillowfort_bridge.js").read_text(encoding="utf-8")
+    used = set()
+    for script in (ROOT / "pillowfort").glob("*.gd"):
+        used.update(re.findall(r"bridge\.(\w+)\(", script.read_text(encoding="utf-8")))
+    unknown = sorted(name for name in used if not re.search(r"\b%s\(" % name, provided))
+    if used and not unknown:
+        report("ok", "provides everything the scripts in pillowfort/ use")
+    else:
+        report("manual", "Pillowfort changed its interface, add to the bridge: %s" % (", ".join(unknown) or "unknown"))
+
+    if apply:
+        for path, text in results.items():
+            if text != path.read_text(encoding="utf-8"):
+                (ROOT / "local/backup").mkdir(exist_ok=True)
+                shutil.copy2(path, ROOT / "local/backup" / path.name)
+                path.write_text(text, encoding="utf-8")
+                print("Changed %s, previous version is in local/backup" % path.relative_to(ROOT))
+
+    if counts["manual"] or (counts["missing"] and not apply):
+        print("\nResult: %d missing, %d to be fixed manually" % (counts["missing"], counts["manual"]))
+        return 1
+    print("\nResult: all fixes are in place")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

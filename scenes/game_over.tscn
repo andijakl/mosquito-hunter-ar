@@ -1,0 +1,411 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/game_over.gd" id="1_gameover"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/room_panorama.png" id="2_pano"]
+[ext_resource type="Script" path="res://scripts/comic_panel_decor.gd" id="3_decor"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+bg_color = Color(0.09, 0.14, 0.19, 0.97)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.04, 0.05, 0.07, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0.02, 0.03, 0.05, 0.92)
+shadow_size = 0
+shadow_offset = Vector2(7, 8)
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_header"]
+bg_color = Color(0.08, 0.24, 0.34, 1)
+border_width_bottom = 4
+border_color = Color(0.04, 0.05, 0.07, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_record"]
+bg_color = Color(0.92, 0.18, 0.14, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.04, 0.05, 0.07, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0.02, 0.03, 0.05, 0.92)
+shadow_size = 0
+shadow_offset = Vector2(4, 5)
+content_margin_left = 18.0
+content_margin_top = 5.0
+content_margin_right = 18.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_stat"]
+bg_color = Color(0.14, 0.21, 0.29, 0.98)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.04, 0.05, 0.07, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0.02, 0.03, 0.05, 0.88)
+shadow_size = 0
+shadow_offset = Vector2(3, 4)
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_badge"]
+bg_color = Color(0.08, 0.28, 0.37, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.04, 0.05, 0.07, 1)
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+shadow_color = Color(0.02, 0.03, 0.05, 0.9)
+shadow_size = 0
+shadow_offset = Vector2(3, 4)
+content_margin_left = 18.0
+content_margin_top = 4.0
+content_margin_right = 18.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_board"]
+bg_color = Color(0.07, 0.11, 0.15, 0.96)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.04, 0.05, 0.07, 1)
+corner_radius_top_left = 13
+corner_radius_top_right = 13
+corner_radius_bottom_right = 13
+corner_radius_bottom_left = 13
+shadow_color = Color(0.02, 0.03, 0.05, 0.85)
+shadow_size = 0
+shadow_offset = Vector2(3, 4)
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+
+[node name="GameOver" type="Control" groups=["pf_scene"]]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_gameover")
+
+[node name="Bg" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_pano")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.05, 0.08, 0.12, 0.6)
+
+[node name="UI" type="CanvasLayer" parent="."]
+layer = 20
+
+[node name="Margin" type="MarginContainer" parent="UI"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
+
+[node name="Scroll" type="ScrollContainer" parent="UI/Margin"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 1
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="CenterBox" type="CenterContainer" parent="UI/Margin/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 1
+
+[node name="Card" type="PanelContainer" parent="UI/Margin/Scroll/CenterBox"]
+custom_minimum_size = Vector2(740, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="BgDecor" type="Control" parent="UI/Margin/Scroll/CenterBox/Card"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_decor")
+decor_mode = 1
+accent_color = Color(1, 0.82, 0.14, 1)
+secondary_color = Color(0.24, 0.74, 0.86, 1)
+
+[node name="RootVBox" type="VBoxContainer" parent="UI/Margin/Scroll/CenterBox/Card"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="HeaderBanner" type="PanelContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_header")
+
+[node name="HeaderDecor" type="Control" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/HeaderBanner"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_decor")
+decor_mode = 0
+accent_color = Color(1, 0.82, 0.14, 1)
+
+[node name="HeaderMargin" type="MarginContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/HeaderBanner"]
+layout_mode = 2
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 20
+
+[node name="HeadingLabel" type="Label" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/HeaderBanner/HeaderMargin"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.14, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 1)
+theme_override_constants/outline_size = 9
+theme_override_font_sizes/font_size = 48
+text = "ZEIT ABGELAUFEN!"
+horizontal_alignment = 1
+
+[node name="BodyMargin" type="MarginContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="RecordBanner" type="PanelContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_record")
+
+[node name="RecordLabel" type="Label" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/RecordBanner"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.28, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 24
+text = "★ NEUER REKORD! ★"
+horizontal_alignment = 1
+
+[node name="StatsGrid" type="HBoxContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="ScoreBox" type="PanelContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/StatsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_stat")
+
+[node name="StatDecor" type="Control" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/StatsGrid/ScoreBox"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_decor")
+decor_mode = 2
+accent_color = Color(1, 0.78, 0.14, 1)
+
+[node name="VBox" type="VBoxContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/StatsGrid/ScoreBox"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="TopPad" type="Control" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/StatsGrid/ScoreBox/VBox"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/StatsGrid/ScoreBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.85, 0.92, 1)
+theme_override_font_sizes/font_size = 17
+text = "ENDSTAND"
+horizontal_alignment = 1
+
+[node name="ScoreValue" type="Label" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/StatsGrid/ScoreBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.18, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 38
+text = "0"
+horizontal_alignment = 1
+
+[node name="HitsBox" type="PanelContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/StatsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_stat")
+
+[node name="StatDecor" type="Control" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/StatsGrid/HitsBox"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_decor")
+decor_mode = 2
+accent_color = Color(0.24, 0.88, 0.44, 1)
+
+[node name="VBox" type="VBoxContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/StatsGrid/HitsBox"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="TopPad" type="Control" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/StatsGrid/HitsBox/VBox"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/StatsGrid/HitsBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.85, 0.92, 1)
+theme_override_font_sizes/font_size = 17
+text = "TREFFER"
+horizontal_alignment = 1
+
+[node name="HitsValue" type="Label" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/StatsGrid/HitsBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.38, 0.96, 0.54, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 38
+text = "0"
+horizontal_alignment = 1
+
+[node name="AccBox" type="PanelContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/StatsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_stat")
+
+[node name="StatDecor" type="Control" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/StatsGrid/AccBox"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_decor")
+decor_mode = 2
+accent_color = Color(0.24, 0.78, 0.96, 1)
+
+[node name="VBox" type="VBoxContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/StatsGrid/AccBox"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="TopPad" type="Control" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/StatsGrid/AccBox/VBox"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/StatsGrid/AccBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.85, 0.92, 1)
+theme_override_font_sizes/font_size = 17
+text = "QUOTE"
+horizontal_alignment = 1
+
+[node name="AccValue" type="Label" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/StatsGrid/AccBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.42, 0.86, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 38
+text = "0%"
+horizontal_alignment = 1
+
+[node name="LeaderboardBadge" type="PanelContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
+
+[node name="LeaderboardTitle" type="Label" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/LeaderboardBadge"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.24, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 23
+text = "BESTENLISTE – MITTEL"
+horizontal_alignment = 1
+
+[node name="LeaderboardPanel" type="PanelContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_board")
+
+[node name="LeaderboardList" type="VBoxContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/LeaderboardPanel"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="ButtonLayout" type="BoxContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="ReplayButton" type="Button" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/ButtonLayout"]
+custom_minimum_size = Vector2(220, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "NOCHMAL SPIELEN"
+
+[node name="SecondaryRow" type="HBoxContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/ButtonLayout"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="MenuButton" type="Button" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/ButtonLayout/SecondaryRow"]
+custom_minimum_size = Vector2(170, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "HAUPTMENÜ"
+
+[node name="SettingsButton" type="Button" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/ButtonLayout/SecondaryRow"]
+custom_minimum_size = Vector2(175, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "EINSTELLUNGEN"

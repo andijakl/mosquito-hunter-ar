@@ -1,0 +1,7 @@
+# Godot import cache, recreated automatically
+.godot/
+# Created by local/build_web.sh and by GitHub Actions
+build/
+# Created by local/fixes.py --apply
+local/backup/
+__pycache__/

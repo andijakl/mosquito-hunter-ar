@@ -1,0 +1,82 @@
+{
+  "anims": [
+    {
+      "key": "mosquito_hit",
+      "type": "frame",
+      "frameRate": 23,
+      "repeat": 0,
+      "frames": [
+        {
+          "key": "mosquito_hit__f000",
+          "frame": "__BASE"
+        },
+        {
+          "key": "mosquito_hit__f001",
+          "frame": "__BASE"
+        },
+        {
+          "key": "mosquito_hit__f002",
+          "frame": "__BASE"
+        },
+        {
+          "key": "mosquito_hit__f003",
+          "frame": "__BASE"
+        },
+        {
+          "key": "mosquito_hit__f004",
+          "frame": "__BASE"
+        },
+        {
+          "key": "mosquito_hit__f005",
+          "frame": "__BASE"
+        },
+        {
+          "key": "mosquito_hit__f006",
+          "frame": "__BASE"
+        },
+        {
+          "key": "mosquito_hit__f007",
+          "frame": "__BASE"
+        },
+        {
+          "key": "mosquito_hit__f008",
+          "frame": "__BASE"
+        },
+        {
+          "key": "mosquito_hit__f009",
+          "frame": "__BASE"
+        },
+        {
+          "key": "mosquito_hit__f010",
+          "frame": "__BASE"
+        },
+        {
+          "key": "mosquito_hit__f011",
+          "frame": "__BASE"
+        },
+        {
+          "key": "mosquito_hit__f012",
+          "frame": "__BASE"
+        },
+        {
+          "key": "mosquito_hit__f013",
+          "frame": "__BASE"
+        }
+      ]
+    }
+  ],
+  "textureSize": [
+    256,
+    256
+  ],
+  "contentBox": [
+    34,
+    81,
+    222,
+    252
+  ],
+  "origin": [
+    0.5,
+    0.9844
+  ]
+}

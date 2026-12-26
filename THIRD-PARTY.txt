@@ -1,0 +1,14 @@
+Fonts in assets/fonts, licensed under the SIL Open Font License, Version 1.1
+(see OFL.txt):
+
+Bangers:              Copyright 2010 The Bangers Project Authors
+                      (https://github.com/googlefonts/bangers)
+Varela Round:         Copyright 2023 The Varela Round Project Authors
+                      (https://github.com/alefalefalef/Varela-Round-Hebrew/),
+                      with Reserved Font Names 'Varela' and 'Varela Round'.
+Noto Sans:            Copyright 2012 Google Inc. All Rights Reserved.
+Noto Sans Symbols 2:  Copyright 2017 Google Inc. All Rights Reserved.
+Noto Emoji:           Copyright 2013, 2022 Google Inc. All Rights Reserved.
+
+Godot Engine, part of the web version: MIT License, see LICENSES.txt.
+Components included in Godot: https://godotengine.org/license/

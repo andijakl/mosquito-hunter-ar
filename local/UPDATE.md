@@ -1,0 +1,96 @@
+# Updating to a new Pillowfort version
+
+How to bring a new Pillowfort release into this folder, check our fixes, and build a version that runs outside of Pillowfort. All commands run in WSL, in the project folder.
+
+## Steps
+
+1. **Replace the files.** These belong to Pillowfort and get replaced: `assets`, `scenes`, `scripts`, `pillowfort`, `project.godot`, `LICENSES.txt`. It's best to remove the old folders first, otherwise files that no longer exist in the new version stay behind.
+
+   Everything else is ours, **keep it**, especially `local`, `pillowfort-prompt.md`, `export_presets.cfg`, `docs`, `README.md`, `LICENSE`, `THIRD-PARTY.txt`, and the hidden `.git`, `.github`, `.gitignore` and `.gitattributes`.
+
+   Afterwards, `git status` and `git diff` show what Pillowfort changed. If there are new fonts, add them to `THIRD-PARTY.txt`.
+
+2. **Check the fixes.** This changes nothing:
+
+   ```bash
+   python3 local/fixes.py
+   ```
+
+   - `OK`: the fix is there, exactly as we wrote it.
+   - `OK, extended by Pillowfort`: our code is there, plus additional lines. This is fine.
+   - `MISSING`: the fix got lost or was changed.
+   - `MANUAL`: Pillowfort changed the surrounding code, so the script can't restore it. Look up the edit in `pillowfort-prompt.md` and transfer it by hand.
+
+3. **Only if something is missing, restore it:**
+
+   ```bash
+   python3 local/fixes.py --apply
+   ```
+
+   The previous scripts are saved in `local/backup`. If Pillowfort extended a function that has to be restored, its additions to this function are lost. Compare with the backup in this case. Also send `pillowfort-prompt.md` to Pillowfort again, so that the next version contains the fixes.
+
+4. **Build.** The first run downloads the Godot version given in `project.godot` to `~/.cache/mosquito-hunter-build`:
+
+   ```bash
+   ./local/build_web.sh
+   ```
+
+5. **Start the web server and test** at http://localhost:8060 in Chrome or Edge on Windows:
+
+   ```bash
+   python3 -m http.server 8060 --bind 127.0.0.1 --directory build/web
+   ```
+
+   If the old version still shows up, reload with Ctrl+F5.
+
+6. **Publish.** Commit and push to `main`. GitHub Actions then builds the game again and updates the GitHub Pages site, which takes a few minutes. The build stops if a fix is missing, and the previous version stays online:
+
+   ```bash
+   git add -A && git commit -m "Update to new Pillowfort version" && git push
+   ```
+
+## What to test
+
+- Allow the camera: the live image appears, and the badge at the bottom left says "LIVE-KAMERA AKTIV".
+- Pan slowly: mosquitos stay attached to the room and don't move along with the camera.
+- Pan quickly and return to the start: mosquitos are roughly where they were before.
+- Finish a round: the camera light turns off.
+- Reload, start a round, and only answer the permission prompt after the round is over: the camera light must not stay on.
+- Change the difficulty and play a round, then reload: the difficulty and your score are still there.
+- Phone (needs HTTPS): portrait and landscape, no stuttering.
+
+## Which fixes, and why
+
+The exact code is in `pillowfort-prompt.md`. The script reads it from there, so new fixes to these functions only need to be changed in that file.
+
+| Fix | Without it | Edits |
+|---|---|---|
+| Motion is measured against a reference frame, refined over the entire image, without aliasing | Slow camera movement is lost, mosquitos drift | B, C, E, F, M |
+| Motion is scaled to the visible part of the camera image (`game_arena.gd`) | Mosquitos slide relative to the image, especially in portrait format | section 1 |
+| Late or duplicate camera streams are stopped | Camera stays on after the round | D, G, H, I, J, L |
+| Error message for embedded pages | "Permission denied", although the page is blocked by its iframe | K |
+| Note in the code to keep the logic | Pillowfort might rewrite it | A |
+| `export_presets.cfg` with `include_filter="*.json"` | No web export; without the filter, the mosquito animations are missing | - |
+
+## Saving scores and settings
+
+The game saves through a JavaScript object that Pillowfort provides (`pillowfortGodotBridge`). Outside of Pillowfort, `local/pillowfort_bridge.js` provides the same object and keeps the data in the local storage of the browser. `local/build_web.sh` adds it to the web page; it is not included if you export directly from the Godot editor.
+
+No game code is changed for this, so Pillowfort updates can't overwrite it. `local/fixes.py` reports if a new version uses functions that our file doesn't provide yet.
+
+Data is stored per browser and web address. Scores from `localhost` and from Pillowfort don't show up on your web space. Clearing the browser data deletes them.
+
+## Why the camera doesn't work inside Pillowfort
+
+This is not a bug in the game. The browser blocks the camera if the surrounding page doesn't allow it: the iframe needs `allow="camera"`, and with a `sandbox` attribute also `allow-same-origin`. Opened directly in a tab, the game works. Outside of `localhost`, it needs HTTPS.
+
+## Known limitations outside of Pillowfort
+
+- The depth scan for AR edges is the most expensive part of each camera frame (PC, release build, release of 2026-12-25: about 19 ms, compared to 7 ms for the motion estimation). If the game stutters on phones, start there.
+
+## History
+
+| Release | Result |
+|---|---|
+| 2026-12-23 | First version, all fixes created |
+| 2026-12-25 | Added saving outside of Pillowfort. All fixes still included, nothing to restore. New: tutorial, difficulty levels, eggs, AR depth scan |

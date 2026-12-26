@@ -1,0 +1,81 @@
+{
+  "mosquito_hit": {
+    "files": [
+      {
+        "type": "image",
+        "key": "mosquito_hit__f000",
+        "url": "assets/mosquito_hit/frame_000.png"
+      },
+      {
+        "type": "image",
+        "key": "mosquito_hit__f001",
+        "url": "assets/mosquito_hit/frame_001.png"
+      },
+      {
+        "type": "image",
+        "key": "mosquito_hit__f002",
+        "url": "assets/mosquito_hit/frame_002.png"
+      },
+      {
+        "type": "image",
+        "key": "mosquito_hit__f003",
+        "url": "assets/mosquito_hit/frame_003.png"
+      },
+      {
+        "type": "image",
+        "key": "mosquito_hit__f004",
+        "url": "assets/mosquito_hit/frame_004.png"
+      },
+      {
+        "type": "image",
+        "key": "mosquito_hit__f005",
+        "url": "assets/mosquito_hit/frame_005.png"
+      },
+      {
+        "type": "image",
+        "key": "mosquito_hit__f006",
+        "url": "assets/mosquito_hit/frame_006.png"
+      },
+      {
+        "type": "image",
+        "key": "mosquito_hit__f007",
+        "url": "assets/mosquito_hit/frame_007.png"
+      },
+      {
+        "type": "image",
+        "key": "mosquito_hit__f008",
+        "url": "assets/mosquito_hit/frame_008.png"
+      },
+      {
+        "type": "image",
+        "key": "mosquito_hit__f009",
+        "url": "assets/mosquito_hit/frame_009.png"
+      },
+      {
+        "type": "image",
+        "key": "mosquito_hit__f010",
+        "url": "assets/mosquito_hit/frame_010.png"
+      },
+      {
+        "type": "image",
+        "key": "mosquito_hit__f011",
+        "url": "assets/mosquito_hit/frame_011.png"
+      },
+      {
+        "type": "image",
+        "key": "mosquito_hit__f012",
+        "url": "assets/mosquito_hit/frame_012.png"
+      },
+      {
+        "type": "image",
+        "key": "mosquito_hit__f013",
+        "url": "assets/mosquito_hit/frame_013.png"
+      },
+      {
+        "type": "animation",
+        "key": "mosquito_hit__anims",
+        "url": "assets/mosquito_hit/animation.json"
+      }
+    ]
+  }
+}

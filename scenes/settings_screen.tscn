@@ -1,0 +1,304 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/settings_screen.gd" id="1_settings"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/room_panorama.png" id="2_pano"]
+[ext_resource type="Script" path="res://scripts/comic_panel_decor.gd" id="3_decor"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+bg_color = Color(0.09, 0.14, 0.19, 0.97)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.04, 0.05, 0.07, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0.02, 0.03, 0.05, 0.92)
+shadow_size = 0
+shadow_offset = Vector2(7, 8)
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_header"]
+bg_color = Color(0.09, 0.24, 0.33, 1)
+border_width_bottom = 4
+border_color = Color(0.04, 0.05, 0.07, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_row_even"]
+bg_color = Color(0.15, 0.23, 0.31, 0.98)
+border_width_left = 6
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.04, 0.05, 0.07, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0.02, 0.03, 0.05, 0.88)
+shadow_size = 0
+shadow_offset = Vector2(3, 4)
+content_margin_left = 18.0
+content_margin_top = 11.0
+content_margin_right = 16.0
+content_margin_bottom = 11.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_row_odd"]
+bg_color = Color(0.11, 0.18, 0.25, 0.98)
+border_width_left = 6
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.04, 0.05, 0.07, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0.02, 0.03, 0.05, 0.88)
+shadow_size = 0
+shadow_offset = Vector2(3, 4)
+content_margin_left = 18.0
+content_margin_top = 11.0
+content_margin_right = 16.0
+content_margin_bottom = 11.0
+
+[node name="SettingsScreen" type="Control" groups=["pf_scene"]]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_settings")
+
+[node name="Bg" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_pano")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.05, 0.08, 0.12, 0.6)
+
+[node name="UI" type="CanvasLayer" parent="."]
+layer = 20
+
+[node name="Margin" type="MarginContainer" parent="UI"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="Scroll" type="ScrollContainer" parent="UI/Margin"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 1
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="CenterBox" type="CenterContainer" parent="UI/Margin/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 1
+
+[node name="Card" type="PanelContainer" parent="UI/Margin/Scroll/CenterBox"]
+custom_minimum_size = Vector2(700, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="BgDecor" type="Control" parent="UI/Margin/Scroll/CenterBox/Card"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_decor")
+decor_mode = 1
+accent_color = Color(0.24, 0.78, 0.88, 1)
+secondary_color = Color(1, 0.82, 0.14, 1)
+
+[node name="RootVBox" type="VBoxContainer" parent="UI/Margin/Scroll/CenterBox/Card"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="HeaderBanner" type="PanelContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_header")
+
+[node name="HeaderDecor" type="Control" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/HeaderBanner"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_decor")
+decor_mode = 0
+accent_color = Color(1, 0.82, 0.14, 1)
+
+[node name="HeaderMargin" type="MarginContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/HeaderBanner"]
+layout_mode = 2
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 20
+
+[node name="HeadingLabel" type="Label" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/HeaderBanner/HeaderMargin"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.14, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 1)
+theme_override_constants/outline_size = 9
+theme_override_font_sizes/font_size = 50
+text = "EINSTELLUNGEN"
+horizontal_alignment = 1
+
+[node name="BodyMargin" type="MarginContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox"]
+layout_mode = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 20
+
+[node name="VBox" type="VBoxContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="LanguageRow" type="PanelContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_row_even")
+
+[node name="HBox" type="HBoxContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/LanguageRow"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Label" type="Label" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/LanguageRow/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.97, 0.99, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 26
+text = "SPRACHE"
+autowrap_mode = 3
+
+[node name="DeButton" type="Button" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/LanguageRow/HBox"]
+custom_minimum_size = Vector2(136, 50)
+layout_mode = 2
+focus_mode = 0
+text = "DEUTSCH"
+
+[node name="EnButton" type="Button" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/LanguageRow/HBox"]
+custom_minimum_size = Vector2(136, 50)
+layout_mode = 2
+focus_mode = 0
+text = "ENGLISH"
+
+[node name="ArRow" type="PanelContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_row_odd")
+
+[node name="HBox" type="HBoxContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/ArRow"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Label" type="Label" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/ArRow/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.97, 0.99, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 26
+text = "AR-KAMERA-MODUS"
+autowrap_mode = 3
+
+[node name="ToggleButton" type="Button" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/ArRow/HBox"]
+custom_minimum_size = Vector2(164, 50)
+layout_mode = 2
+focus_mode = 0
+text = "AN"
+
+[node name="SfxRow" type="PanelContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_row_even")
+
+[node name="HBox" type="HBoxContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/SfxRow"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Label" type="Label" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/SfxRow/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.97, 0.99, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 26
+text = "SOUNDEFFEKTE"
+autowrap_mode = 3
+
+[node name="ToggleButton" type="Button" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/SfxRow/HBox"]
+custom_minimum_size = Vector2(164, 50)
+layout_mode = 2
+focus_mode = 0
+text = "AN"
+
+[node name="MusicRow" type="PanelContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_row_odd")
+
+[node name="HBox" type="HBoxContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/MusicRow"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Label" type="Label" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/MusicRow/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.97, 0.99, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 26
+text = "HINTERGRUNDMUSIK"
+autowrap_mode = 3
+
+[node name="ToggleButton" type="Button" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/MusicRow/HBox"]
+custom_minimum_size = Vector2(164, 50)
+layout_mode = 2
+focus_mode = 0
+text = "AN"
+
+[node name="ButtonRow" type="HBoxContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox"]
+layout_mode = 2
+alignment = 1
+
+[node name="BackButton" type="Button" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/ButtonRow"]
+custom_minimum_size = Vector2(240, 56)
+layout_mode = 2
+text = "ZURÜCK"
