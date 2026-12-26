@@ -12,6 +12,8 @@ An augmented reality mosquito hunt that runs directly in the browser of your pho
 
 The game is inspired by *Mozzies*, the mosquito hunt on the Siemens SX1 from 2003, one of the first augmented reality games on a mobile phone.
 
+I was part of the team that developed its successor, *Mozzies New Generation* (Mozzies NG). As far as I remember, it was pre-installed on the Siemens SXG75 and the BenQ-Siemens E81 and EF81. This project brings the idea back with today's web technologies.
+
 ## How to play
 
 | | Aim | Shoot |
