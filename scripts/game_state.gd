@@ -17,66 +17,91 @@ const DIFF_TIME_ATTACK := "time_attack"
 const TIME_ATTACK_TARGET := 15
 const DIFFICULTIES: Array[String] = [DIFF_EASY, DIFF_NORMAL, DIFF_HARD, DIFF_TIME_ATTACK]
 
+const SORT_PRIMARY := "primary"
+const SORT_HITS := "hits"
+const SORT_ACCURACY := "accuracy"
+
 const DEFAULT_HIGH_SCORES_BY_DIFF: Dictionary = {
 	"easy": [
-		{"name": "SONNEN-JÄGER", "score": 750, "hits": 7},
-		{"name": "GARTEN-PROFI", "score": 600, "hits": 6},
-		{"name": "SUMM-FAN", "score": 450, "hits": 5},
-		{"name": "KLATSCH-KING", "score": 300, "hits": 3},
-		{"name": "ANFÄNGER", "score": 150, "hits": 2},
+		{"name": "SONNEN-JÄGER", "score": 750, "hits": 7, "accuracy": 88},
+		{"name": "GARTEN-PROFI", "score": 600, "hits": 6, "accuracy": 75},
+		{"name": "SUMM-FAN", "score": 450, "hits": 5, "accuracy": 71},
+		{"name": "KLATSCH-KING", "score": 300, "hits": 3, "accuracy": 60},
+		{"name": "ANFÄNGER", "score": 150, "hits": 2, "accuracy": 50},
 	],
 	"normal": [
-		{"name": "FLIEGEN-MAX", "score": 900, "hits": 9},
-		{"name": "SUMM-PROFI", "score": 700, "hits": 7},
-		{"name": "BLITZ-JÄGER", "score": 500, "hits": 5},
-		{"name": "KÄFER-FAN", "score": 350, "hits": 4},
-		{"name": "MÜCKEN-SCHRECK", "score": 200, "hits": 2},
+		{"name": "FLIEGEN-MAX", "score": 900, "hits": 9, "accuracy": 82},
+		{"name": "SUMM-PROFI", "score": 700, "hits": 7, "accuracy": 78},
+		{"name": "BLITZ-JÄGER", "score": 500, "hits": 5, "accuracy": 63},
+		{"name": "KÄFER-FAN", "score": 350, "hits": 4, "accuracy": 57},
+		{"name": "MÜCKEN-SCHRECK", "score": 200, "hits": 2, "accuracy": 40},
 	],
 	"hard": [
-		{"name": "MEGA-JÄGER", "score": 1400, "hits": 10},
-		{"name": "TURBO-ASS", "score": 1100, "hits": 8},
-		{"name": "GOLD-FÄNGER", "score": 850, "hits": 6},
-		{"name": "PANZER-KNACKER", "score": 600, "hits": 5},
-		{"name": "PROFI-SCHÜTZE", "score": 400, "hits": 3},
+		{"name": "MEGA-JÄGER", "score": 1400, "hits": 10, "accuracy": 83},
+		{"name": "TURBO-ASS", "score": 1100, "hits": 8, "accuracy": 73},
+		{"name": "GOLD-FÄNGER", "score": 850, "hits": 6, "accuracy": 67},
+		{"name": "PANZER-KNACKER", "score": 600, "hits": 5, "accuracy": 56},
+		{"name": "PROFI-SCHÜTZE", "score": 400, "hits": 3, "accuracy": 50},
 	],
 	"time_attack": [
-		{"name": "BLITZ-SWAT", "time": 22.5, "hits": 15},
-		{"name": "TURBO-KLATSCH", "time": 28.0, "hits": 15},
-		{"name": "ZACK-JÄGER", "time": 34.2, "hits": 15},
-		{"name": "SUMM-FLITZER", "time": 41.0, "hits": 15},
-		{"name": "JAGD-SPRINT", "time": 50.5, "hits": 15},
+		{"name": "BLITZ-SWAT", "time": 22.5, "hits": 15, "accuracy": 94},
+		{"name": "TURBO-KLATSCH", "time": 28.0, "hits": 15, "accuracy": 83},
+		{"name": "ZACK-JÄGER", "time": 34.2, "hits": 15, "accuracy": 75},
+		{"name": "SUMM-FLITZER", "time": 41.0, "hits": 15, "accuracy": 68},
+		{"name": "JAGD-SPRINT", "time": 50.5, "hits": 15, "accuracy": 60},
 	],
 }
 
 const DIFFICULTY_CONFIGS: Dictionary = {
 	"easy": {
-		"speed_mult": 0.65,
-		"evade_cooldown_mult": 3.4,
-		"evade_radius_mult": 0.45,
-		"evade_strength_mult": 0.25,
+		"speed_mult": 0.50,
+		"mosquito_scale_mult": 1.26,
+		"paranoia_enabled": false,
+		"paranoia_per_shot": 0.0,
+		"paranoia_decay_rate": 0.20,
+		"paranoia_decay_grace": 0.20,
+		"paranoia_strength": 0.0,
+		"speedster_evade_enabled": false,
+		"evade_cooldown_mult": 4.0,
+		"evade_radius_mult": 0.0,
+		"evade_strength_mult": 0.0,
 		"miss_penalty": 2,
-		"hit_radius_mult": 1.32,
-		"crosshair_scale": 1.28,
+		"hit_radius_mult": 1.38,
+		"crosshair_scale": 1.30,
 		"golden_chance": 0.12,
-		"armored_chance": 0.14,
-		"speedster_chance": 0.18,
-		"bgm_path": "res://assets/audio/bgm_easy_chill.mp3",
+		"armored_chance": 0.12,
+		"speedster_chance": 0.16,
+		"bgm_path": "res://assets/audio/bgm_easy_buzz.mp3",
 	},
 	"normal": {
-		"speed_mult": 1.0,
-		"evade_cooldown_mult": 1.35,
-		"evade_radius_mult": 0.82,
-		"evade_strength_mult": 0.68,
+		"speed_mult": 0.92,
+		"mosquito_scale_mult": 1.0,
+		"paranoia_enabled": true,
+		"paranoia_per_shot": 0.13,
+		"paranoia_decay_rate": 0.16,
+		"paranoia_decay_grace": 0.25,
+		"paranoia_strength": 0.55,
+		"speedster_evade_enabled": true,
+		"evade_cooldown_mult": 2.3,
+		"evade_radius_mult": 0.58,
+		"evade_strength_mult": 0.38,
 		"miss_penalty": 5,
-		"hit_radius_mult": 1.0,
-		"crosshair_scale": 1.0,
+		"hit_radius_mult": 1.04,
+		"crosshair_scale": 1.02,
 		"golden_chance": 0.13,
 		"armored_chance": 0.24,
-		"speedster_chance": 0.27,
-		"bgm_path": "res://assets/audio/bgm_mosquito_hunt.mp3",
+		"speedster_chance": 0.25,
+		"bgm_path": "res://assets/audio/bgm_normal_swarm.mp3",
 	},
 	"hard": {
 		"speed_mult": 1.38,
+		"mosquito_scale_mult": 0.88,
+		"paranoia_enabled": true,
+		"paranoia_per_shot": 0.22,
+		"paranoia_decay_rate": 0.10,
+		"paranoia_decay_grace": 0.40,
+		"paranoia_strength": 1.0,
+		"speedster_evade_enabled": true,
 		"evade_cooldown_mult": 0.82,
 		"evade_radius_mult": 1.05,
 		"evade_strength_mult": 0.95,
@@ -86,20 +111,27 @@ const DIFFICULTY_CONFIGS: Dictionary = {
 		"golden_chance": 0.14,
 		"armored_chance": 0.34,
 		"speedster_chance": 0.36,
-		"bgm_path": "res://assets/audio/bgm_hard_intense.mp3",
+		"bgm_path": "res://assets/audio/bgm_hard_frenzy.mp3",
 	},
 	"time_attack": {
 		"speed_mult": 1.05,
-		"evade_cooldown_mult": 1.25,
-		"evade_radius_mult": 0.82,
-		"evade_strength_mult": 0.72,
+		"mosquito_scale_mult": 1.0,
+		"paranoia_enabled": true,
+		"paranoia_per_shot": 0.20,
+		"paranoia_decay_rate": 0.12,
+		"paranoia_decay_grace": 0.35,
+		"paranoia_strength": 0.90,
+		"speedster_evade_enabled": true,
+		"evade_cooldown_mult": 1.35,
+		"evade_radius_mult": 0.78,
+		"evade_strength_mult": 0.68,
 		"miss_penalty": 0,
 		"hit_radius_mult": 1.0,
 		"crosshair_scale": 1.0,
 		"golden_chance": 0.13,
 		"armored_chance": 0.20,
 		"speedster_chance": 0.27,
-		"bgm_path": "res://assets/audio/bgm_time_attack.mp3",
+		"bgm_path": "res://assets/audio/bgm_time_attack_dash.mp3",
 	},
 }
 
@@ -118,12 +150,16 @@ const TRANSLATIONS: Dictionary = {
 		"diff_normal": "MITTEL",
 		"diff_hard": "SCHWER",
 		"diff_time_attack": "ZEITJAGD",
-		"diff_desc_easy": "Langsamere Mücken • -2 bei Fehlschuss • Entspannte Musik",
-		"diff_desc_normal": "Ausgewogener Mix • -5 bei Fehlschuss • Flotte Jagdmusik",
-		"diff_desc_hard": "Schnelle & gepanzerte Mücken • -10 bei Fehlschuss • Action-Musik",
+		"diff_desc_easy": "Größere & langsamere Mücken • Keine Paranoia • -2 bei Fehlschuss",
+		"diff_desc_normal": "Ausgewogener Mix • Leichte Paranoia beim Schießen • -5 bei Fehlschuss",
+		"diff_desc_hard": "Kleinere, schnelle Mücken • Starke Paranoia • -10 bei Fehlschuss",
 		"diff_desc_time_attack": "15 Mücken • Kein Nachspawnen • Schnellste Zeit gewinnt!",
 		"leaderboard": "BESTENLISTE",
 		"leaderboard_for": "BESTENLISTE – %s",
+		"sort_score": "PUNKTE",
+		"sort_time": "ZEIT",
+		"sort_hits": "TREFFER",
+		"sort_accuracy": "QUOTE",
 		"record_points": "REKORD: %d PUNKTE",
 		"points_short": "PKT",
 		"points_hud": "PUNKTE: %d",
@@ -156,8 +192,6 @@ const TRANSLATIONS: Dictionary = {
 		"callout_egg_pop_ta": "EIER WEG!",
 		"callout_nesting_bonus": "BRUT-BONUS! +%d",
 		"callout_eggs_hatched": "GESCHLÜPFT! +%d",
-		"toast_egg_laying": "Achtung! Eine Mücke legt Eier an einer Kante!",
-		"toast_eggs_hatched": "Eier geschlüpft! Neue Mücken im Raum!",
 		"ar_scan_pan": "AR-SCAN: SEITLICH SCHWENKEN ◀ ▶",
 		"ar_scan_capturing": "AR-SCAN: %d/%d • WEITER SCHWENKEN ◀ ▶",
 		"ar_scan_locked": "AR-TIEFE AKTIV • %d KANTEN",
@@ -176,8 +210,11 @@ const TRANSLATIONS: Dictionary = {
 		"play_again": "NOCHMAL SPIELEN",
 		"main_menu": "HAUPTMENÜ",
 		"settings_title": "EINSTELLUNGEN",
+		"setting_player_name": "SPIELERNAME",
+		"player_name_placeholder": "DU",
 		"setting_language": "SPRACHE",
 		"setting_ar_mode": "AR-KAMERA-MODUS",
+		"setting_depth_display": "TIEFEN-ANZEIGE",
 		"setting_sfx": "SOUNDEFFEKTE",
 		"setting_music": "HINTERGRUNDMUSIK",
 		"lang_de": "DEUTSCH",
@@ -193,7 +230,7 @@ const TRANSLATIONS: Dictionary = {
 		"guide_ctrl_room_body": "Touch: Mit 1 Finger wischen zum Zielen, mit dem 2. Finger tippen oder kurz antippen zum Schießen.\nDesktop: Maus bewegen oder WASD / Pfeiltasten zum Zielen, Linksklick oder Leertaste zum Schießen.",
 		"guide_sec_mosquitos": "MÜCKEN-ARTEN",
 		"guide_bug_std_pts": "100 PKT",
-		"guide_bug_std_desc": "Klassische gelbe Mücke. Fliegt ruhig – weicht nur bei aktiver Paranoia in der Zeitjagd aus.",
+		"guide_bug_std_desc": "Klassische gelbe Mücke. Fliegt ruhig – weicht nur bei aktiver Paranoia ab Mittel aus.",
 		"guide_bug_spd_pts": "200 PKT",
 		"guide_bug_spd_desc": "Grüne Flitzer-Mücke mit Fliegerbrille. Klein, schnell und weicht dem Fadenkreuz flink aus!",
 		"guide_bug_arm_pts": "300 PKT",
@@ -202,7 +239,7 @@ const TRANSLATIONS: Dictionary = {
 		"guide_bug_gld_desc": "Seltene Gold-Königin mit Krone. Fliegt im Zickzack und bringt riesige Bonuspunkte!",
 		"guide_sec_modes": "SPIELMODI",
 		"guide_mode_timed_title": "60-SEKUNDEN-JAGD (LEICHT / MITTEL / SCHWER)",
-		"guide_mode_timed_body": "Sammle in 60 Sekunden so viele Punkte wie möglich! Fehlschüsse ziehen Punkte ab (-2 / -5 / -10). Höhere Stufen bringen schnellere und mehr Spezial-Mücken.",
+		"guide_mode_timed_body": "Sammle in 60 Sekunden so viele Punkte wie möglich! Leicht bietet größere, langsamere Mücken ohne Paranoia. Ab Mittel steigt beim Schießen die Paranoia – kurze Pausen beruhigen den Schwarm.",
 		"guide_mode_ta_title": "ZEITJAGD (15 MÜCKEN & PARANOIA)",
 		"guide_mode_ta_body": "Erwische alle 15 Mücken ohne Nachspawnen so schnell wie möglich! Jeder Schuss erhöht die Paranoia-Anzeige – je höher die Paranoia, desto nervöser weichen alle Mücken deinem Fadenkreuz aus. Kurze Schusspausen lassen die Paranoia wieder sinken.",
 		"tut_badge": "TUTORIAL",
@@ -230,15 +267,19 @@ const TRANSLATIONS: Dictionary = {
 		"back": "BACK",
 		"difficulty": "DIFFICULTY",
 		"diff_easy": "EASY",
-		"diff_normal": "NORMAL",
+		"diff_normal": "MEDIUM",
 		"diff_hard": "HARD",
 		"diff_time_attack": "TIME ATTACK",
-		"diff_desc_easy": "Slower mosquitos • -2 miss penalty • Chill music",
-		"diff_desc_normal": "Balanced swarm • -5 miss penalty • Upbeat music",
-		"diff_desc_hard": "Fast & armored swarm • -10 miss penalty • Intense music",
+		"diff_desc_easy": "Larger & slower mosquitos • No paranoia • -2 miss penalty",
+		"diff_desc_normal": "Balanced swarm • Mild paranoia on shots • -5 miss penalty",
+		"diff_desc_hard": "Smaller, fast swarm • High paranoia • -10 miss penalty",
 		"diff_desc_time_attack": "15 mosquitos • No respawns • Fastest time wins!",
 		"leaderboard": "HIGH SCORES",
 		"leaderboard_for": "HIGH SCORES – %s",
+		"sort_score": "SCORE",
+		"sort_time": "TIME",
+		"sort_hits": "HITS",
+		"sort_accuracy": "ACC %",
 		"record_points": "BEST: %d POINTS",
 		"points_short": "PTS",
 		"points_hud": "SCORE: %d",
@@ -271,8 +312,6 @@ const TRANSLATIONS: Dictionary = {
 		"callout_egg_pop_ta": "EGGS POPPED!",
 		"callout_nesting_bonus": "NEST BONUS! +%d",
 		"callout_eggs_hatched": "HATCHED! +%d",
-		"toast_egg_laying": "Watch out! A mosquito is laying eggs on an edge!",
-		"toast_eggs_hatched": "Eggs hatched! New mosquitos in the room!",
 		"ar_scan_pan": "AR SCAN: PAN SIDEWAYS ◀ ▶",
 		"ar_scan_capturing": "AR SCAN: %d/%d • KEEP PANNING ◀ ▶",
 		"ar_scan_locked": "AR DEPTH ACTIVE • %d EDGES",
@@ -291,8 +330,11 @@ const TRANSLATIONS: Dictionary = {
 		"play_again": "PLAY AGAIN",
 		"main_menu": "MAIN MENU",
 		"settings_title": "SETTINGS",
+		"setting_player_name": "PLAYER NAME",
+		"player_name_placeholder": "YOU",
 		"setting_language": "LANGUAGE",
 		"setting_ar_mode": "AR CAMERA MODE",
+		"setting_depth_display": "DEPTH DISPLAY",
 		"setting_sfx": "SOUND EFFECTS",
 		"setting_music": "BACKGROUND MUSIC",
 		"lang_de": "DEUTSCH",
@@ -308,7 +350,7 @@ const TRANSLATIONS: Dictionary = {
 		"guide_ctrl_room_body": "Touch: Drag with 1 finger to aim, tap with a 2nd finger or quick-tap to shoot.\nDesktop: Move mouse or use WASD / Arrow keys to aim, left-click or press Space to shoot.",
 		"guide_sec_mosquitos": "MOSQUITO TYPES",
 		"guide_bug_std_pts": "100 PTS",
-		"guide_bug_std_desc": "Classic yellow mosquito. Flies steadily – only dodges when Paranoia rises in Time Attack.",
+		"guide_bug_std_desc": "Classic yellow mosquito. Flies steadily – only dodges when Paranoia rises in Medium and above.",
 		"guide_bug_spd_pts": "200 PTS",
 		"guide_bug_spd_desc": "Green Speedster with goggles. Small, quick, and darts away from your crosshair!",
 		"guide_bug_arm_pts": "300 PTS",
@@ -316,8 +358,8 @@ const TRANSLATIONS: Dictionary = {
 		"guide_bug_gld_pts": "500 PTS",
 		"guide_bug_gld_desc": "Rare Golden Queen with a crown. Zig-zags fast and awards massive bonus points!",
 		"guide_sec_modes": "GAME MODES",
-		"guide_mode_timed_title": "60-SECOND HUNT (EASY / NORMAL / HARD)",
-		"guide_mode_timed_body": "Score as many points as possible in 60 seconds! Missed shots subtract points (-2 / -5 / -10). Higher difficulties bring faster and more special mosquitos.",
+		"guide_mode_timed_title": "60-SECOND HUNT (EASY / MEDIUM / HARD)",
+		"guide_mode_timed_body": "Score as many points as possible in 60 seconds! Easy has larger, slower mosquitos and no paranoia. Medium introduces mild paranoia when shooting, and Hard cranks up speed and paranoia.",
 		"guide_mode_ta_title": "TIME ATTACK (15 MOSQUITOS & PARANOIA)",
 		"guide_mode_ta_body": "Swat all 15 mosquitos with no respawns as fast as you can! Every shot raises the Paranoia meter – higher Paranoia makes all mosquitos flee your crosshair. Pause briefly between shots to let Paranoia cool down.",
 		"tut_badge": "TUTORIAL",
@@ -348,6 +390,8 @@ var last_difficulty: String = DIFF_NORMAL
 var language: String = "de"
 var difficulty: String = DIFF_NORMAL
 var prefer_ar_camera: bool = true
+var show_depth_overlay: bool = false
+var player_name: String = ""
 var sfx_enabled: bool = true
 var music_enabled: bool = true
 
@@ -469,6 +513,32 @@ func set_prefer_ar_camera(enabled: bool) -> void:
 	settings_changed.emit()
 
 
+func set_show_depth_overlay(enabled: bool) -> void:
+	if show_depth_overlay == enabled:
+		return
+	show_depth_overlay = enabled
+	save_settings()
+	settings_changed.emit()
+
+
+func set_player_name(new_name: String) -> void:
+	var cleaned := new_name.strip_edges()
+	if cleaned.length() > 16:
+		cleaned = cleaned.substr(0, 16)
+	if player_name == cleaned:
+		return
+	player_name = cleaned
+	save_settings()
+	settings_changed.emit()
+
+
+func get_effective_player_name() -> String:
+	var cleaned := player_name.strip_edges()
+	if not cleaned.is_empty():
+		return cleaned
+	return tr_text("player_you")
+
+
 func set_sfx_enabled(enabled: bool) -> void:
 	if sfx_enabled == enabled:
 		return
@@ -491,10 +561,12 @@ func set_music_enabled(enabled: bool) -> void:
 
 func _build_settings_payload() -> Dictionary:
 	return {
-		"schemaVersion": 1,
+		"schemaVersion": 2,
 		"language": language,
 		"difficulty": difficulty,
 		"prefer_ar_camera": prefer_ar_camera,
+		"show_depth_overlay": show_depth_overlay,
+		"player_name": player_name,
 		"sfx_enabled": sfx_enabled,
 		"music_enabled": music_enabled,
 	}
@@ -531,15 +603,16 @@ func _sanitize_score_list(raw_entries: Variant, diff: String) -> Array:
 					entry_name = tr_text("player_default")
 				if entry_name.length() > 16:
 					entry_name = entry_name.substr(0, 16)
+				var entry_acc := clampi(_finite_int(item.get("accuracy"), 0), 0, 100)
 				if is_ta:
 					var entry_time := _finite_float(item.get("time"), -1.0)
 					if entry_time > 0.0 and entry_time < 9999.0:
 						var entry_hits := maxi(0, _finite_int(item.get("hits"), TIME_ATTACK_TARGET))
-						loaded.append({"name": entry_name, "time": snappedf(entry_time, 0.1), "hits": entry_hits})
+						loaded.append({"name": entry_name, "time": snappedf(entry_time, 0.1), "hits": entry_hits, "accuracy": entry_acc})
 				else:
 					var entry_score := maxi(0, _finite_int(item.get("score"), 0))
 					var entry_hits := maxi(0, _finite_int(item.get("hits"), 0))
-					loaded.append({"name": entry_name, "score": entry_score, "hits": entry_hits})
+					loaded.append({"name": entry_name, "score": entry_score, "hits": entry_hits, "accuracy": entry_acc})
 	if loaded.is_empty():
 		var def_list: Array = DEFAULT_HIGH_SCORES_BY_DIFF.get(diff, DEFAULT_HIGH_SCORES_BY_DIFF[DIFF_NORMAL])
 		return def_list.duplicate(true)
@@ -562,21 +635,24 @@ func _build_scores_payload() -> Dictionary:
 		var is_ta := is_time_attack(diff)
 		for e in src_list:
 			if e is Dictionary:
+				var acc := clampi(_finite_int(e.get("accuracy"), 0), 0, 100)
 				if is_ta:
 					clean_list.append({
 						"name": str(e.get("name", "JÄGER")),
 						"time": snappedf(float(e.get("time", 99.9)), 0.1),
 						"hits": int(e.get("hits", TIME_ATTACK_TARGET)),
+						"accuracy": acc,
 					})
 				else:
 					clean_list.append({
 						"name": str(e.get("name", "JÄGER")),
 						"score": int(e.get("score", 0)),
 						"hits": int(e.get("hits", 0)),
+						"accuracy": acc,
 					})
 		boards[diff] = clean_list
 	return {
-		"schemaVersion": 2,
+		"schemaVersion": 3,
 		"boards": boards,
 	}
 
@@ -596,6 +672,13 @@ func _load_all_persistent_data() -> void:
 			difficulty = saved_diff
 		if raw_s.has("prefer_ar_camera"):
 			prefer_ar_camera = bool(raw_s["prefer_ar_camera"])
+		if raw_s.has("show_depth_overlay"):
+			show_depth_overlay = bool(raw_s["show_depth_overlay"])
+		if raw_s.has("player_name"):
+			var saved_name := str(raw_s["player_name"]).strip_edges()
+			if saved_name.length() > 16:
+				saved_name = saved_name.substr(0, 16)
+			player_name = saved_name
 		if raw_s.has("sfx_enabled"):
 			sfx_enabled = bool(raw_s["sfx_enabled"])
 		if raw_s.has("music_enabled"):
@@ -641,6 +724,37 @@ func get_high_scores(diff: String = "") -> Array:
 	return high_scores_by_diff[d]
 
 
+func get_sorted_high_scores(diff: String = "", sort_by: String = SORT_PRIMARY) -> Array:
+	var d := diff if not diff.is_empty() else difficulty
+	var is_ta := is_time_attack(d)
+	var copy: Array = get_high_scores(d).duplicate(true)
+	copy.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if sort_by == SORT_HITS:
+			var ha := int(a.get("hits", 0))
+			var hb := int(b.get("hits", 0))
+			if ha != hb:
+				return ha > hb
+		elif sort_by == SORT_ACCURACY:
+			var aa := int(a.get("accuracy", 0))
+			var ab := int(b.get("accuracy", 0))
+			if aa != ab:
+				return aa > ab
+		# Tie-breaker (or SORT_PRIMARY): Time asc for Time Attack, Score desc otherwise
+		if is_ta:
+			var ta := float(a.get("time", 9999.0))
+			var tb := float(b.get("time", 9999.0))
+			if not is_equal_approx(ta, tb):
+				return ta < tb
+		else:
+			var sa := int(a.get("score", 0))
+			var sb := int(b.get("score", 0))
+			if sa != sb:
+				return sa > sb
+		return bool(a.get("is_latest", false)) and not bool(b.get("is_latest", false))
+	)
+	return copy
+
+
 func record_round_result(score: int, hits: int, shots: int) -> void:
 	last_score = maxi(0, score)
 	last_time_seconds = 0.0
@@ -648,15 +762,17 @@ func record_round_result(score: int, hits: int, shots: int) -> void:
 	last_shots = maxi(0, shots)
 	last_difficulty = difficulty
 
+	var acc := get_accuracy_percent()
 	var prev_best := get_best_score(last_difficulty)
 	last_was_new_record = last_score > prev_best and last_score > 0
 
 	var current_list: Array = get_high_scores(last_difficulty)
 	var merged: Array = current_list.duplicate(true)
 	var player_entry := {
-		"name": tr_text("player_you"),
+		"name": get_effective_player_name(),
 		"score": last_score,
 		"hits": last_hits,
+		"accuracy": acc,
 		"is_latest": true,
 	}
 	for e in merged:
@@ -689,15 +805,17 @@ func record_time_attack_result(elapsed_seconds: float, hits: int, shots: int) ->
 	last_shots = maxi(0, shots)
 	last_difficulty = DIFF_TIME_ATTACK
 
+	var acc := get_accuracy_percent()
 	var prev_best := get_best_time(DIFF_TIME_ATTACK)
 	last_was_new_record = (prev_best <= 0.0 or last_time_seconds < prev_best)
 
 	var current_list: Array = get_high_scores(DIFF_TIME_ATTACK)
 	var merged: Array = current_list.duplicate(true)
 	var player_entry := {
-		"name": tr_text("player_you"),
+		"name": get_effective_player_name(),
 		"time": last_time_seconds,
 		"hits": last_hits,
+		"accuracy": acc,
 		"is_latest": true,
 	}
 	for e in merged:
@@ -880,11 +998,14 @@ func make_ribbon_badge_style(
 
 func make_leaderboard_row(
 	rank_index: int,
-	player_name: String,
+	p_name: String,
 	value_text: String,
 	is_latest: bool = false,
 	compact: bool = false,
-	ui_mode: int = -1
+	ui_mode: int = -1,
+	hits_text: String = "",
+	acc_text: String = "",
+	active_sort: String = SORT_PRIMARY
 ) -> PanelContainer:
 	var mode := ui_mode
 	if mode < 0:
@@ -901,10 +1022,10 @@ func make_leaderboard_row(
 
 	var row_sb := StyleBoxFlat.new()
 	row_sb.set_corner_radius_all(12 if is_portrait else 9)
-	row_sb.content_margin_left = 18 if is_portrait else (14 if is_touch_land else 12)
-	row_sb.content_margin_right = 20 if is_portrait else (16 if is_touch_land else 14)
-	row_sb.content_margin_top = 12 if is_portrait else (6 if is_touch_land else (3 if compact else 5))
-	row_sb.content_margin_bottom = 12 if is_portrait else (6 if is_touch_land else (3 if compact else 5))
+	row_sb.content_margin_left = 16 if is_portrait else (12 if is_touch_land else 10)
+	row_sb.content_margin_right = 18 if is_portrait else (14 if is_touch_land else 12)
+	row_sb.content_margin_top = 10 if is_portrait else (5 if is_touch_land else (3 if compact else 4))
+	row_sb.content_margin_bottom = 10 if is_portrait else (5 if is_touch_land else (3 if compact else 4))
 
 	if is_latest:
 		row_sb.bg_color = Color(0.11, 0.33, 0.22, 0.98)
@@ -935,12 +1056,12 @@ func make_leaderboard_row(
 
 	var hbox := HBoxContainer.new()
 	hbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hbox.add_theme_constant_override("separation", 18 if is_portrait else 12)
+	hbox.add_theme_constant_override("separation", 14 if is_portrait else 10)
 	row_panel.add_child(hbox)
 
 	# Medal / rank badge pill
 	var badge := PanelContainer.new()
-	badge.custom_minimum_size = Vector2(114 if is_portrait else (54 if is_touch_land else 44), 0)
+	badge.custom_minimum_size = Vector2(96 if is_portrait else (52 if is_touch_land else 42), 0)
 	var badge_sb := StyleBoxFlat.new()
 	badge_sb.set_corner_radius_all(10 if is_portrait else 7)
 	badge_sb.set_border_width_all(3 if is_portrait else 2)
@@ -948,10 +1069,10 @@ func make_leaderboard_row(
 	badge_sb.shadow_color = Color(0.02, 0.03, 0.05, 0.85)
 	badge_sb.shadow_size = 0
 	badge_sb.shadow_offset = Vector2(3, 3) if is_portrait else Vector2(2, 2)
-	badge_sb.content_margin_left = 12 if is_portrait else 7
-	badge_sb.content_margin_right = 12 if is_portrait else 7
-	badge_sb.content_margin_top = 6 if is_portrait else 2
-	badge_sb.content_margin_bottom = 6 if is_portrait else 2
+	badge_sb.content_margin_left = 10 if is_portrait else 6
+	badge_sb.content_margin_right = 10 if is_portrait else 6
+	badge_sb.content_margin_top = 5 if is_portrait else 2
+	badge_sb.content_margin_bottom = 5 if is_portrait else 2
 
 	var badge_text := "#%d" % (rank_index + 1)
 	var badge_fg := Color(0.06, 0.07, 0.09, 1.0)
@@ -967,9 +1088,10 @@ func make_leaderboard_row(
 		badge_fg = Color(0.86, 0.92, 0.96, 1.0)
 	badge.add_theme_stylebox_override("panel", badge_sb)
 
-	var rank_sz := 40 if is_portrait else (23 if is_touch_land else (19 if compact else 21))
-	var name_sz := (42 if is_latest else 38) if is_portrait else ((24 if is_latest else 21) if is_touch_land else (20 if is_latest else (18 if compact else 19)))
-	var val_sz := 42 if is_portrait else (25 if is_touch_land else (21 if compact else 23))
+	var rank_sz := 36 if is_portrait else (22 if is_touch_land else (18 if compact else 20))
+	var name_sz := (36 if is_latest else 34) if is_portrait else ((22 if is_latest else 20) if is_touch_land else (19 if is_latest else (17 if compact else 18)))
+	var val_sz := 36 if is_portrait else (23 if is_touch_land else (19 if compact else 21))
+	var sub_sz := 32 if is_portrait else (20 if is_touch_land else (17 if compact else 18))
 
 	var rank_lbl := Label.new()
 	rank_lbl.text = badge_text
@@ -984,7 +1106,7 @@ func make_leaderboard_row(
 	badge.add_child(rank_lbl)
 
 	var name_lbl := Label.new()
-	name_lbl.text = player_name
+	name_lbl.text = p_name
 	name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	name_lbl.add_theme_font_override("font", display_font if is_latest else body_font)
@@ -995,22 +1117,60 @@ func make_leaderboard_row(
 
 	var val_lbl := Label.new()
 	val_lbl.text = value_text
+	val_lbl.custom_minimum_size = Vector2(180 if is_portrait else (112 if is_touch_land else 96), 0)
 	val_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	val_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	val_lbl.add_theme_font_override("font", display_font)
-	val_lbl.add_theme_font_size_override("font_size", val_sz)
+	val_lbl.add_theme_font_size_override("font_size", val_sz if active_sort == SORT_PRIMARY else sub_sz)
 	if is_latest:
 		val_lbl.add_theme_color_override("font_color", Color(0.56, 1.0, 0.68, 1.0))
-	elif rank_index == 0:
-		val_lbl.add_theme_color_override("font_color", Color(1.0, 0.86, 0.22, 1.0))
+	elif active_sort == SORT_PRIMARY:
+		val_lbl.add_theme_color_override("font_color", Color(1.0, 0.86, 0.22, 1.0) if rank_index == 0 else Color(0.98, 0.98, 1.0, 1.0))
 	else:
-		val_lbl.add_theme_color_override("font_color", Color(0.96, 0.98, 1.0, 1.0))
+		val_lbl.add_theme_color_override("font_color", Color(0.76, 0.84, 0.90, 0.95))
 	val_lbl.add_theme_color_override("font_outline_color", Color(0.04, 0.05, 0.07, 0.95))
-	val_lbl.add_theme_constant_override("outline_size", 4 if is_portrait else 3)
+	val_lbl.add_theme_constant_override("outline_size", 4 if is_portrait else 2)
 
 	hbox.add_child(badge)
 	hbox.add_child(name_lbl)
 	hbox.add_child(val_lbl)
+
+	if not hits_text.is_empty():
+		var hits_lbl := Label.new()
+		hits_lbl.text = hits_text
+		hits_lbl.custom_minimum_size = Vector2(105 if is_portrait else (72 if is_touch_land else 62), 0)
+		hits_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		hits_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		hits_lbl.add_theme_font_override("font", display_font if active_sort == SORT_HITS else body_font)
+		hits_lbl.add_theme_font_size_override("font_size", val_sz if active_sort == SORT_HITS else sub_sz)
+		if is_latest:
+			hits_lbl.add_theme_color_override("font_color", Color(0.56, 1.0, 0.68, 1.0))
+		elif active_sort == SORT_HITS:
+			hits_lbl.add_theme_color_override("font_color", Color(0.42, 0.98, 0.56, 1.0))
+		else:
+			hits_lbl.add_theme_color_override("font_color", Color(0.72, 0.86, 0.78, 0.94))
+		hits_lbl.add_theme_color_override("font_outline_color", Color(0.04, 0.05, 0.07, 0.92))
+		hits_lbl.add_theme_constant_override("outline_size", 3 if is_portrait else 2)
+		hbox.add_child(hits_lbl)
+
+	if not acc_text.is_empty():
+		var acc_lbl := Label.new()
+		acc_lbl.text = acc_text
+		acc_lbl.custom_minimum_size = Vector2(115 if is_portrait else (76 if is_touch_land else 66), 0)
+		acc_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		acc_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		acc_lbl.add_theme_font_override("font", display_font if active_sort == SORT_ACCURACY else body_font)
+		acc_lbl.add_theme_font_size_override("font_size", val_sz if active_sort == SORT_ACCURACY else sub_sz)
+		if is_latest:
+			acc_lbl.add_theme_color_override("font_color", Color(0.56, 1.0, 0.68, 1.0))
+		elif active_sort == SORT_ACCURACY:
+			acc_lbl.add_theme_color_override("font_color", Color(0.42, 0.88, 1.0, 1.0))
+		else:
+			acc_lbl.add_theme_color_override("font_color", Color(0.72, 0.84, 0.94, 0.94))
+		acc_lbl.add_theme_color_override("font_outline_color", Color(0.04, 0.05, 0.07, 0.92))
+		acc_lbl.add_theme_constant_override("outline_size", 3 if is_portrait else 2)
+		hbox.add_child(acc_lbl)
+
 	return row_panel
 
 

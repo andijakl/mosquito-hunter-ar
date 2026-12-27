@@ -48,6 +48,14 @@ The game is made with [Godot](https://godotengine.org) 4.5 and exported to WebAs
 3. A least-squares fit over the entire image (Lucas-Kanade) refines it to fractions of a pixel. It compensates for exposure changes and ignores objects that move on their own.
 4. The shift is converted to a rotation, so that the mosquitos stay attached to the room.
 
+It also estimates depth, to find edges of objects where mosquitos can land:
+
+1. The current image is compared to an earlier one from a history of up to six images. For each of 8x6 blocks, the game measures how far it moved.
+2. Turning the phone moves the entire image. This common motion is removed. What remains is the parallax: near objects move more than far ones. If you only turn on the spot and the camera doesn't change its position, there is no parallax and therefore no depth.
+3. Mosquitos prefer visible vertical edges where the depth changes. Without depth, they use the strongest visible edges.
+
+The result is a rough relative depth (nearer or farther), not a distance in meters. To see it, turn on the depth display in the settings.
+
 The code is in [`scripts/camera_feed_controller.gd`](scripts/camera_feed_controller.gd). As only rotation is tracked, mosquitos may drift if you walk around.
 
 ## Build it yourself

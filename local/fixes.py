@@ -4,7 +4,8 @@
   python3 local/fixes.py           only check, changes nothing
   python3 local/fixes.py --apply   restore missing fixes (backup in local/backup)
 
-The fixes are read from pillowfort-prompt.md, so that file is the only place to maintain them.
+The fixes are read from pillowfort-prompt.md (motion, camera) and pillowfort-prompt-depth.md (depth),
+so these files are the only place to maintain them.
 """
 import re
 import shutil
@@ -13,6 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PROMPT = (ROOT / "pillowfort-prompt.md").read_text(encoding="utf-8")
+DEPTH_PROMPT = (ROOT / "pillowfort-prompt-depth.md").read_text(encoding="utf-8")
 CAMERA = ROOT / "scripts/camera_feed_controller.gd"
 ARENA = ROOT / "scripts/game_arena.gd"
 CODE = r"```gdscript\n(.*?)\n```"
@@ -42,12 +44,13 @@ def contains_lines(text, wanted):
     return all(any(line == have for have in lines) for line in wanted.split("\n"))
 
 
-def handle_edits(code, report):
+def handle_edits(code, prompt, expected, prefix, report):
     pattern = (r"\*\*([A-Z])\.\*\*(?:(?!\*\*[A-Z]\.\*\*).)*?Find:\n" + CODE + r"\nReplace with:\n" + CODE)
-    edits = re.findall(pattern, PROMPT, re.S)
-    if len(edits) != 10:
-        sys.exit("pillowfort-prompt.md: expected 10 find/replace edits, found %d" % len(edits))
+    edits = re.findall(pattern, prompt, re.S)
+    if len(edits) != expected:
+        sys.exit("Prompt file: expected %d find/replace edits, found %d" % (expected, len(edits)))
     for name, old, new in edits:
+        name = prefix + name
         if new in code:
             report("ok", "edit " + name)
         elif code.count(old + "\n") == 1:
@@ -72,7 +75,7 @@ def handle_functions(code, wanted, report):
         elif contains_lines(current[1], text):
             report("extended", "function " + name)
         else:
-            code = code.replace(current[1], text, 1)
+            code = code.replace(current[0] + current[1], (doc or current[0]) + text, 1)
             report("missing", "function %s (was different)" % name)
     return code
 
@@ -92,8 +95,16 @@ def main():
 
     results = {}
     print(CAMERA.relative_to(ROOT))
-    code = handle_edits(CAMERA.read_text(encoding="utf-8"), report)
-    results[CAMERA] = handle_functions(code, block(r"\*\*L\.\*\*") + "\n\n\n" + block(r"\*\*M\.\*\*"), report)
+    code = handle_edits(CAMERA.read_text(encoding="utf-8"), PROMPT, 10, "", report)
+    code = handle_functions(code, block(r"\*\*L\.\*\*") + "\n\n\n" + block(r"\*\*M\.\*\*"), report)
+    code = handle_edits(code, DEPTH_PROMPT, 13, "depth ", report)
+    code = handle_functions(code, re.search(r"## 2\. Functions.*?" + CODE, DEPTH_PROMPT, re.S).group(1), report)
+    for name in re.findall(r"`(\w+)`", re.search(r"\nDelete (.*?)\.", DEPTH_PROMPT).group(1)):
+        if name in functions(code):
+            code = code.replace("".join(functions(code)[name]), "", 1)
+            report("missing", "removal of " + name)
+    code = re.sub(r"\n{4,}", "\n\n\n", code).rstrip("\n") + "\n"
+    results[CAMERA] = code
     print(ARENA.relative_to(ROOT))
     results[ARENA] = handle_functions(ARENA.read_text(encoding="utf-8"), block("Replace the function `_on_camera_motion_delta`"), report)
 

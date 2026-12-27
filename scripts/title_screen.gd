@@ -23,7 +23,11 @@ extends Control
 @onready var time_attack_btn: Button = $UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/DiffSection/DiffGrid/TimeAttackButton
 @onready var diff_desc_label: Label = $UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/DiffSection/DiffDescLabel
 @onready var leaderboard_title: Label = $UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/LeaderboardBadge/LeaderboardTitle
-@onready var leaderboard_list: VBoxContainer = $UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/LeaderboardPanel/LeaderboardList
+@onready var sort_row: HBoxContainer = $UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/LeaderboardPanel/LeaderboardVBox/SortRow
+@onready var sort_primary_btn: Button = $UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/LeaderboardPanel/LeaderboardVBox/SortRow/SortPrimaryButton
+@onready var sort_hits_btn: Button = $UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/LeaderboardPanel/LeaderboardVBox/SortRow/SortHitsButton
+@onready var sort_acc_btn: Button = $UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/LeaderboardPanel/LeaderboardVBox/SortRow/SortAccButton
+@onready var leaderboard_list: VBoxContainer = $UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/LeaderboardPanel/LeaderboardVBox/LeaderboardList
 @onready var action_vbox: VBoxContainer = $UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/ActionVBox
 @onready var start_button: Button = $UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/ActionVBox/StartButton
 @onready var secondary_grid: GridContainer = $UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/ActionVBox/SecondaryGrid
@@ -33,6 +37,7 @@ extends Control
 
 var _pan_yaw: float = 0.0
 var _last_ui_mode: int = -1
+var _sort_mode: String = GameState.SORT_PRIMARY
 
 
 func _ready() -> void:
@@ -58,6 +63,9 @@ func _ready() -> void:
 	normal_btn.pressed.connect(_on_diff_selected.bind(GameState.DIFF_NORMAL))
 	hard_btn.pressed.connect(_on_diff_selected.bind(GameState.DIFF_HARD))
 	time_attack_btn.pressed.connect(_on_diff_selected.bind(GameState.DIFF_TIME_ATTACK))
+	sort_primary_btn.pressed.connect(_on_sort_selected.bind(GameState.SORT_PRIMARY))
+	sort_hits_btn.pressed.connect(_on_sort_selected.bind(GameState.SORT_HITS))
+	sort_acc_btn.pressed.connect(_on_sort_selected.bind(GameState.SORT_ACCURACY))
 
 	GameState.high_scores_loaded.connect(_refresh_ui)
 	GameState.settings_changed.connect(_refresh_ui)
@@ -140,6 +148,12 @@ func _apply_responsive_layout() -> void:
 		for sb in [tutorial_button, guide_button, settings_button]:
 			sb.add_theme_font_size_override("font_size", 46)
 			sb.custom_minimum_size = Vector2(360, 114)
+		sort_row.add_theme_constant_override("separation", 12)
+		for sbtn in [sort_primary_btn, sort_hits_btn, sort_acc_btn]:
+			sbtn.add_theme_font_size_override("font_size", 32)
+		sort_primary_btn.custom_minimum_size = Vector2(180, 66)
+		sort_hits_btn.custom_minimum_size = Vector2(140, 66)
+		sort_acc_btn.custom_minimum_size = Vector2(140, 66)
 	elif is_touch_land:
 		ui_margin.add_theme_constant_override("margin_left", 20)
 		ui_margin.add_theme_constant_override("margin_right", 20)
@@ -202,6 +216,12 @@ func _apply_responsive_layout() -> void:
 			sb.custom_minimum_size = Vector2(180, 58)
 		settings_top_btn.add_theme_font_size_override("font_size", 24)
 		settings_top_btn.custom_minimum_size = Vector2(180, 56)
+		sort_row.add_theme_constant_override("separation", 8)
+		for sbtn in [sort_primary_btn, sort_hits_btn, sort_acc_btn]:
+			sbtn.add_theme_font_size_override("font_size", 20)
+		sort_primary_btn.custom_minimum_size = Vector2(114, 42)
+		sort_hits_btn.custom_minimum_size = Vector2(88, 42)
+		sort_acc_btn.custom_minimum_size = Vector2(88, 42)
 	else:
 		ui_margin.add_theme_constant_override("margin_left", 20)
 		ui_margin.add_theme_constant_override("margin_right", 20)
@@ -214,56 +234,62 @@ func _apply_responsive_layout() -> void:
 
 		header_margin.add_theme_constant_override("margin_left", 48)
 		header_margin.add_theme_constant_override("margin_right", 48)
-		header_margin.add_theme_constant_override("margin_top", 4)
-		header_margin.add_theme_constant_override("margin_bottom", 10)
+		header_margin.add_theme_constant_override("margin_top", 2)
+		header_margin.add_theme_constant_override("margin_bottom", 8)
 		header_row.add_theme_constant_override("separation", 14)
-		logo_icon.custom_minimum_size = Vector2(48, 48)
+		logo_icon.custom_minimum_size = Vector2(44, 44)
 
 		body_margin.add_theme_constant_override("margin_left", 22)
 		body_margin.add_theme_constant_override("margin_right", 22)
-		body_margin.add_theme_constant_override("margin_top", 6)
-		body_margin.add_theme_constant_override("margin_bottom", 8)
-		body_vbox.add_theme_constant_override("separation", 4)
-		diff_section.add_theme_constant_override("separation", 3)
+		body_margin.add_theme_constant_override("margin_top", 4)
+		body_margin.add_theme_constant_override("margin_bottom", 6)
+		body_vbox.add_theme_constant_override("separation", 3)
+		diff_section.add_theme_constant_override("separation", 2)
 
 		diff_grid.columns = 4
 		diff_grid.add_theme_constant_override("h_separation", 10)
-		diff_grid.add_theme_constant_override("v_separation", 6)
+		diff_grid.add_theme_constant_override("v_separation", 4)
 
-		action_vbox.add_theme_constant_override("separation", 6)
+		action_vbox.add_theme_constant_override("separation", 5)
 		secondary_grid.columns = 3
 		secondary_grid.add_theme_constant_override("h_separation", 12)
 
 		leaderboard_list.add_theme_constant_override("separation", 2)
 
 		title_label.add_theme_font_override("font", display_font)
-		title_label.add_theme_font_size_override("font_size", 46)
-		title_label.add_theme_constant_override("outline_size", 8)
+		title_label.add_theme_font_size_override("font_size", 42)
+		title_label.add_theme_constant_override("outline_size", 7)
 
 		subtitle_label.add_theme_font_override("font", body_font)
-		subtitle_label.add_theme_font_size_override("font_size", 15)
+		subtitle_label.add_theme_font_size_override("font_size", 14)
 		subtitle_label.add_theme_constant_override("outline_size", 2)
 
 		diff_desc_label.add_theme_font_override("font", body_font)
-		diff_desc_label.add_theme_font_size_override("font_size", 14)
+		diff_desc_label.add_theme_font_size_override("font_size", 13)
 		diff_desc_label.add_theme_constant_override("outline_size", 2)
 
 		leaderboard_title.add_theme_font_override("font", display_font)
-		leaderboard_title.add_theme_font_size_override("font_size", 20)
+		leaderboard_title.add_theme_font_size_override("font_size", 18)
 		leaderboard_title.add_theme_constant_override("outline_size", 4)
 
 		for db in [easy_btn, normal_btn, hard_btn, time_attack_btn]:
-			db.add_theme_font_size_override("font_size", 20)
-			db.custom_minimum_size = Vector2(138, 38)
-		time_attack_btn.custom_minimum_size = Vector2(158, 38)
+			db.add_theme_font_size_override("font_size", 19)
+			db.custom_minimum_size = Vector2(138, 34)
+		time_attack_btn.custom_minimum_size = Vector2(158, 34)
 
-		start_button.add_theme_font_size_override("font_size", 25)
-		start_button.custom_minimum_size = Vector2(260, 44)
+		start_button.add_theme_font_size_override("font_size", 23)
+		start_button.custom_minimum_size = Vector2(260, 40)
 		for sb in [tutorial_button, guide_button, settings_button]:
-			sb.add_theme_font_size_override("font_size", 21)
-			sb.custom_minimum_size = Vector2(180, 40)
+			sb.add_theme_font_size_override("font_size", 19)
+			sb.custom_minimum_size = Vector2(180, 36)
 		settings_top_btn.add_theme_font_size_override("font_size", 21)
 		settings_top_btn.custom_minimum_size = Vector2(160, 44)
+		sort_row.add_theme_constant_override("separation", 8)
+		for sbtn in [sort_primary_btn, sort_hits_btn, sort_acc_btn]:
+			sbtn.add_theme_font_size_override("font_size", 15)
+		sort_primary_btn.custom_minimum_size = Vector2(96, 26)
+		sort_hits_btn.custom_minimum_size = Vector2(74, 26)
+		sort_acc_btn.custom_minimum_size = Vector2(74, 26)
 
 
 func _refresh_ui() -> void:
@@ -349,6 +375,49 @@ func _style_difficulty_buttons() -> void:
 		GameState.apply_colored_button_style(time_attack_btn, inactive_bg, inactive_hover, inactive_press, inactive_fg)
 
 
+func _style_sort_buttons(is_ta: bool) -> void:
+	var primary_lbl := GameState.tr_text("sort_time" if is_ta else "sort_score")
+	var hits_lbl := GameState.tr_text("sort_hits")
+	var acc_lbl := GameState.tr_text("sort_accuracy")
+	var arrow_p := " ▲" if is_ta else " ▼"
+	sort_primary_btn.text = primary_lbl + (arrow_p if _sort_mode == GameState.SORT_PRIMARY else "")
+	sort_hits_btn.text = hits_lbl + (" ▼" if _sort_mode == GameState.SORT_HITS else "")
+	sort_acc_btn.text = acc_lbl + (" ▼" if _sort_mode == GameState.SORT_ACCURACY else "")
+
+	var inactive_bg := Color(0.13, 0.19, 0.25, 1.0)
+	var inactive_hover := Color(0.19, 0.27, 0.35, 1.0)
+	var inactive_press := Color(0.09, 0.14, 0.19, 1.0)
+	var inactive_fg := Color(0.74, 0.82, 0.88, 1.0)
+
+	if _sort_mode == GameState.SORT_PRIMARY:
+		GameState.apply_colored_button_style(sort_primary_btn, Color(1.0, 0.82, 0.14, 1.0), Color(1.0, 0.90, 0.32, 1.0), Color(0.88, 0.64, 0.08, 1.0))
+	else:
+		GameState.apply_colored_button_style(sort_primary_btn, inactive_bg, inactive_hover, inactive_press, inactive_fg)
+
+	if _sort_mode == GameState.SORT_HITS:
+		GameState.apply_colored_button_style(sort_hits_btn, Color(0.22, 0.84, 0.40, 1.0), Color(0.32, 0.92, 0.50, 1.0), Color(0.16, 0.68, 0.32, 1.0))
+	else:
+		GameState.apply_colored_button_style(sort_hits_btn, inactive_bg, inactive_hover, inactive_press, inactive_fg)
+
+	if _sort_mode == GameState.SORT_ACCURACY:
+		GameState.apply_colored_button_style(sort_acc_btn, Color(0.18, 0.74, 0.96, 1.0), Color(0.30, 0.84, 1.0, 1.0), Color(0.12, 0.56, 0.78, 1.0))
+	else:
+		GameState.apply_colored_button_style(sort_acc_btn, inactive_bg, inactive_hover, inactive_press, inactive_fg)
+
+	for sbtn: Button in [sort_primary_btn, sort_hits_btn, sort_acc_btn]:
+		for st_name: String in ["normal", "hover", "focus", "pressed"]:
+			var sb: StyleBox = sbtn.get_theme_stylebox(st_name)
+			if sb is StyleBoxFlat:
+				var flat := sb as StyleBoxFlat
+				flat.set_border_width_all(2)
+				flat.set_corner_radius_all(8)
+				flat.shadow_offset = Vector2(2, 2)
+				flat.content_margin_left = 10
+				flat.content_margin_right = 10
+				flat.content_margin_top = 4
+				flat.content_margin_bottom = 4
+
+
 func _populate_leaderboard() -> void:
 	leaderboard_title.text = GameState.tr_text("leaderboard_for") % GameState.get_difficulty_name()
 
@@ -357,19 +426,30 @@ func _populate_leaderboard() -> void:
 
 	var pts_unit := GameState.tr_text("points_short")
 	var is_ta := GameState.is_time_attack(GameState.difficulty)
-	var scores: Array = GameState.get_high_scores(GameState.difficulty)
+	_style_sort_buttons(is_ta)
+	var scores: Array = GameState.get_sorted_high_scores(GameState.difficulty, _sort_mode)
 	var ui_mode := _last_ui_mode if _last_ui_mode >= 0 else GameState.get_ui_layout_mode(get_viewport_rect().size)
 
 	for i in range(scores.size()):
 		var entry: Dictionary = scores[i]
-		var player_name := str(entry.get("name", GameState.tr_text("player_default")))
+		var p_name := str(entry.get("name", GameState.tr_text("player_default")))
 		var val_text: String
 		if is_ta:
 			val_text = GameState.format_time_seconds(float(entry.get("time", 0.0)))
 		else:
 			val_text = "%d %s" % [int(entry.get("score", 0)), pts_unit]
-		var row := GameState.make_leaderboard_row(i, player_name, val_text, false, true, ui_mode)
+		var hits_text := "%d" % int(entry.get("hits", 0))
+		var acc_text := "%d%%" % int(entry.get("accuracy", 0))
+		var row := GameState.make_leaderboard_row(i, p_name, val_text, false, true, ui_mode, hits_text, acc_text, _sort_mode)
 		leaderboard_list.add_child(row)
+
+
+func _on_sort_selected(mode: String) -> void:
+	if _sort_mode == mode:
+		return
+	_sort_mode = mode
+	AudioManager.play_sfx("tick", -4.0, 0.05)
+	_populate_leaderboard()
 
 
 func _process(delta: float) -> void:

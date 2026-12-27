@@ -5,7 +5,8 @@ var music_enabled: bool = true
 var current_bgm_difficulty: String = "normal"
 
 var _bgm_player: AudioStreamPlayer
-var _bgm_streams: Dictionary = {}
+var _bgm_playlists: Dictionary = {}
+var _bgm_track_index: Dictionary = {}
 var _sfx_players: Array[AudioStreamPlayer] = []
 var _sfx_index: int = 0
 var _sfx_streams: Dictionary = {}
@@ -20,13 +21,27 @@ func _ready() -> void:
 	_bgm_player.autoplay = false
 	_bgm_player.volume_db = -10.0
 	add_child(_bgm_player)
+	_bgm_player.finished.connect(_on_bgm_finished)
 
-	_load_bgm("easy", "res://assets/audio/bgm_easy_chill.mp3")
-	_load_bgm("normal", "res://assets/audio/bgm_mosquito_hunt.mp3")
-	_load_bgm("hard", "res://assets/audio/bgm_hard_intense.mp3")
-	_load_bgm("time_attack", "res://assets/audio/bgm_time_attack.mp3")
+	# Multi-track playlists per difficulty: new mosquito-themed tracks first, followed by classic tracks
+	_load_bgm_playlist("easy", [
+		"res://assets/audio/bgm_easy_buzz.mp3",
+		"res://assets/audio/bgm_easy_chill.mp3",
+	])
+	_load_bgm_playlist("normal", [
+		"res://assets/audio/bgm_normal_swarm.mp3",
+		"res://assets/audio/bgm_mosquito_hunt.mp3",
+	])
+	_load_bgm_playlist("hard", [
+		"res://assets/audio/bgm_hard_frenzy.mp3",
+		"res://assets/audio/bgm_hard_intense.mp3",
+	])
+	_load_bgm_playlist("time_attack", [
+		"res://assets/audio/bgm_time_attack_dash.mp3",
+		"res://assets/audio/bgm_time_attack.mp3",
+	])
 
-	for i in range(8):
+	for i in range(10):
 		var p := AudioStreamPlayer.new()
 		p.name = "SfxPlayer_%d" % i
 		p.autoplay = false
@@ -47,6 +62,11 @@ func _ready() -> void:
 	_load_sfx("evade", "res://assets/audio/evade.wav")
 	_load_sfx("egg_pop", "res://assets/audio/egg_pop.wav")
 	_load_sfx("egg_hatch", "res://assets/audio/egg_hatch.wav")
+	_load_sfx("egg_lay_start", "res://assets/audio/egg_lay_start.wav")
+	_load_sfx("egg_laid", "res://assets/audio/egg_laid.wav")
+	_load_sfx("paranoia_warn", "res://assets/audio/paranoia_warn.wav")
+	_load_sfx("nesting_bonus", "res://assets/audio/nesting_bonus.wav")
+	_load_sfx("new_record", "res://assets/audio/new_record.wav")
 
 	if GameState != null:
 		sfx_enabled = GameState.sfx_enabled
@@ -57,32 +77,79 @@ func _ready() -> void:
 	_deferred_start_bgm()
 
 
-func _load_bgm(diff: String, path: String) -> void:
-	if ResourceLoader.exists(path):
-		var bgm: Resource = load(path)
-		if bgm is AudioStream:
-			if bgm is AudioStreamMP3:
-				(bgm as AudioStreamMP3).loop = true
-			_bgm_streams[diff] = bgm
+func _load_bgm_playlist(diff: String, paths: Array[String]) -> void:
+	var list: Array[AudioStream] = []
+	for path in paths:
+		if ResourceLoader.exists(path):
+			var bgm: Resource = load(path)
+			if bgm is AudioStream:
+				list.append(bgm)
+	# Loop single-track playlists natively; multi-track playlists advance on `finished`
+	var should_loop := list.size() <= 1
+	for stream in list:
+		if stream is AudioStreamMP3:
+			(stream as AudioStreamMP3).loop = should_loop
+	_bgm_playlists[diff] = list
+	_bgm_track_index[diff] = 0
 
 
-func _assign_bgm_stream(diff: String) -> void:
+func _get_playlist(diff: String) -> Array:
+	var list: Variant = _bgm_playlists.get(diff, null)
+	if list is Array and not (list as Array).is_empty():
+		return list as Array
+	var fallback: Variant = _bgm_playlists.get("normal", [])
+	return fallback as Array if fallback is Array else []
+
+
+func _assign_bgm_stream(diff: String, force_restart: bool = false) -> void:
 	if _bgm_player == null:
 		return
-	var target: AudioStream = _bgm_streams.get(diff, _bgm_streams.get("normal", null))
-	if target != null and _bgm_player.stream != target:
+	var list := _get_playlist(diff)
+	if list.is_empty():
+		return
+	var idx := int(_bgm_track_index.get(diff, 0)) % list.size()
+	var target: AudioStream = list[idx]
+	if target != null and (_bgm_player.stream != target or force_restart):
 		var was_playing := _bgm_player.playing
 		_bgm_player.stop()
 		_bgm_player.stream = target
-		if music_enabled and (was_playing or _bgm_started_once):
+		if music_enabled and (was_playing or _bgm_started_once or force_restart):
 			_bgm_player.play()
+			_bgm_started_once = true
 
 
 func set_bgm_for_difficulty(diff: String) -> void:
 	current_bgm_difficulty = diff
-	_assign_bgm_stream(diff)
+	_assign_bgm_stream(diff, false)
 	if music_enabled:
 		_try_start_bgm()
+
+
+func advance_bgm_track(diff: String = "") -> void:
+	var d := diff if not diff.is_empty() else current_bgm_difficulty
+	current_bgm_difficulty = d
+	var list := _get_playlist(d)
+	if list.size() > 1:
+		var next_idx := (int(_bgm_track_index.get(d, 0)) + 1) % list.size()
+		_bgm_track_index[d] = next_idx
+		_assign_bgm_stream(d, true)
+	else:
+		_assign_bgm_stream(d, false)
+		if music_enabled:
+			_try_start_bgm()
+
+
+func _on_bgm_finished() -> void:
+	if not is_inside_tree() or not music_enabled:
+		return
+	var list := _get_playlist(current_bgm_difficulty)
+	if list.is_empty():
+		return
+	if list.size() > 1:
+		var next_idx := (int(_bgm_track_index.get(current_bgm_difficulty, 0)) + 1) % list.size()
+		_bgm_track_index[current_bgm_difficulty] = next_idx
+		_bgm_player.stream = list[next_idx]
+	_bgm_player.play()
 
 
 func apply_audio_settings(p_sfx_enabled: bool, p_music_enabled: bool) -> void:
@@ -92,7 +159,7 @@ func apply_audio_settings(p_sfx_enabled: bool, p_music_enabled: bool) -> void:
 		if _bgm_player != null and _bgm_player.playing:
 			_bgm_player.stop()
 	else:
-		_assign_bgm_stream(current_bgm_difficulty)
+		_assign_bgm_stream(current_bgm_difficulty, false)
 		_try_start_bgm()
 
 

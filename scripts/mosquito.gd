@@ -2,6 +2,7 @@ extends Node2D
 class_name MosquitoEntity
 
 signal fell_off_screen(mosquito: MosquitoEntity)
+signal egg_laying_started(mosquito: MosquitoEntity)
 signal egg_cluster_laid(mosquito: MosquitoEntity, yaw: float, pitch: float, depth: float, edge_side: float)
 
 enum State { FLYING, APPROACHING_EDGE, LAYING_EGGS, FALLING }
@@ -31,10 +32,13 @@ var size_mult: float = 1.0
 var yaw_speed_mult: float = 1.0
 var pitch_speed_mult: float = 1.0
 var difficulty_speed_mult: float = 1.0
+var difficulty_scale_mult: float = 1.0
 var difficulty_evade_cd_mult: float = 1.0
 var difficulty_evade_radius_mult: float = 1.0
 var difficulty_evade_strength_mult: float = 1.0
 var difficulty_hit_radius_mult: float = 1.0
+var speedster_evade_enabled: bool = true
+var paranoia_strength_mult: float = 1.0
 var tutorial_speed_scale: float = 1.0
 var indicator_color: Color = Color(1.0, 0.85, 0.12, 0.94)
 var popup_color: Color = Color(1.0, 0.92, 0.2, 1.0)
@@ -117,10 +121,13 @@ func _ready() -> void:
 
 func apply_difficulty_config(cfg: Dictionary) -> void:
 	difficulty_speed_mult = float(cfg.get("speed_mult", 1.0))
+	difficulty_scale_mult = float(cfg.get("mosquito_scale_mult", 1.0))
 	difficulty_evade_cd_mult = float(cfg.get("evade_cooldown_mult", 1.0))
 	difficulty_evade_radius_mult = float(cfg.get("evade_radius_mult", 1.0))
 	difficulty_evade_strength_mult = float(cfg.get("evade_strength_mult", 1.0))
 	difficulty_hit_radius_mult = float(cfg.get("hit_radius_mult", 1.0))
+	speedster_evade_enabled = bool(cfg.get("speedster_evade_enabled", true))
+	paranoia_strength_mult = float(cfg.get("paranoia_strength", 1.0))
 
 
 func apply_type(new_type: MosquitoType) -> void:
@@ -660,6 +667,7 @@ func update_mosquito(
 			if laying_indicator != null:
 				laying_indicator.visible = true
 				laying_indicator.queue_redraw()
+			egg_laying_started.emit(self)
 		elif _approach_timeout <= 0.0:
 			abort_edge_landing()
 	elif state == State.LAYING_EGGS:
@@ -697,9 +705,9 @@ func update_mosquito(
 		if _wander_timer <= 0.0 and _evade_burst_timer <= 0.0:
 			_pick_new_wander_velocity()
 
-		# Paranoia-driven crosshair avoidance (ONLY active when paranoia_level > 0, i.e. Zeitjagd after shooting).
-		# Standard yellow mosquitos never dodge the crosshair when paranoia is 0.
-		var clamped_paranoia := clampf(paranoia_level, 0.0, 1.0)
+		# Paranoia-driven crosshair avoidance (active when paranoia_level > 0, scaled by difficulty paranoia_strength_mult).
+		# Never active in Easy (paranoia_level == 0) and gentle in Medium when not shooting rapidly.
+		var clamped_paranoia := clampf(paranoia_level, 0.0, 1.0) * clampf(paranoia_strength_mult, 0.0, 1.5)
 		if clamped_paranoia > 0.001 and _evade_burst_timer <= 0.0:
 			var pre_rel_yaw := wrapf(world_yaw - cam_yaw, -PI, PI)
 			var pre_rel_pitch := world_pitch - cam_pitch
@@ -785,7 +793,7 @@ func update_mosquito(
 		var stagger_offset := Vector2(sin(stagger_t * 42.0) * 14.0 * stagger_t, -12.0 * sin(stagger_t * PI)) if stagger_t > 0.0 else Vector2.ZERO
 		position = Vector2(screen_x, screen_y) + stagger_offset
 
-		var final_scale := world_depth * size_mult
+		var final_scale := world_depth * size_mult * difficulty_scale_mult
 		var stretch_x := 1.0 + _dash_squash * 0.24 + sin(stagger_t * PI) * 0.24
 		var stretch_y := 1.0 - _dash_squash * 0.14 - sin(stagger_t * PI) * 0.18
 		if state == State.LAYING_EGGS:
@@ -804,8 +812,8 @@ func update_mosquito(
 		if sparkle_particles != null:
 			sparkle_particles.emitting = (mosquito_type == MosquitoType.GOLDEN and is_on_screen)
 
-		# Only Flitzer-Muecke (SPEEDSTER) evades the crosshair while flying; perched mosquitos stay put to lay eggs!
-		if state == State.FLYING and mosquito_type == MosquitoType.SPEEDSTER and is_on_screen and _evade_cooldown <= 0.0 and tutorial_speed_scale >= 0.45:
+		# Only Flitzer-Muecke (SPEEDSTER) evades the crosshair while flying when enabled for this difficulty
+		if speedster_evade_enabled and state == State.FLYING and mosquito_type == MosquitoType.SPEEDSTER and is_on_screen and _evade_cooldown <= 0.0 and tutorial_speed_scale >= 0.45:
 			var center := viewport_size * 0.5
 			var to_bug := position - center
 			if to_bug.length() < 150.0 * difficulty_evade_radius_mult:
@@ -888,7 +896,7 @@ func trigger_hit() -> void:
 	if laying_indicator != null:
 		laying_indicator.visible = false
 
-	_death_base_scale = world_depth * size_mult
+	_death_base_scale = world_depth * size_mult * difficulty_scale_mult
 	var dir := 1.0 if randf() > 0.5 else -1.0
 	match mosquito_type:
 		MosquitoType.SPEEDSTER:

@@ -110,11 +110,14 @@ var _tut_aim_hold: float = 0.0
 var _tut_step_delay: float = 0.0
 var _tut_pending_step: int = TUT_NONE
 var _is_time_attack: bool = false
+var _paranoia_enabled: bool = false
 var _target_mosquitos: int = GameState.TIME_ATTACK_TARGET
 var _remaining_mosquitos: int = 0
 var paranoia: float = 0.0
 var _paranoia_decay_delay: float = 0.0
 var _paranoia_display: float = 0.0
+var _paranoia_warn_cooldown: float = 0.0
+var _prev_paranoia_high: bool = false
 var score: int = 0
 var hits: int = 0
 var shots_fired: int = 0
@@ -127,7 +130,6 @@ var _miss_penalty: int = POINTS_MISS
 var _mosquitos: Array[MosquitoEntity] = []
 var _egg_clusters: Array[EggClusterEntity] = []
 var _egg_assign_timer: float = 3.2
-var _egg_laying_toast_cooldown: float = 0.0
 var _active_touches: Dictionary = {}
 var _aim_touch_index: int = -1
 var _press_pos: Vector2 = Vector2.ZERO
@@ -163,13 +165,27 @@ func _ready() -> void:
 	_is_time_attack = false if _is_tutorial else GameState.is_time_attack()
 	_diff_config = GameState.get_difficulty_config(GameState.DIFF_EASY if _is_tutorial else GameState.difficulty)
 	_miss_penalty = 0 if _is_tutorial else int(_diff_config.get("miss_penalty", POINTS_MISS))
+	_paranoia_enabled = false if _is_tutorial else bool(_diff_config.get("paranoia_enabled", false))
+	paranoia_per_shot = float(_diff_config.get("paranoia_per_shot", 0.16))
+	paranoia_decay_rate = float(_diff_config.get("paranoia_decay_rate", 0.14))
+	paranoia_decay_grace = float(_diff_config.get("paranoia_decay_grace", 0.30))
 	if crosshair != null:
 		crosshair.set_reticle_scale(float(_diff_config.get("crosshair_scale", 1.0)))
 
-	AudioManager.set_bgm_for_difficulty(GameState.DIFF_EASY if _is_tutorial else GameState.difficulty)
+	if _is_tutorial:
+		AudioManager.set_bgm_for_difficulty(GameState.DIFF_EASY)
+	else:
+		AudioManager.advance_bgm_track(GameState.difficulty)
 
 	_setup_hud_styles()
 	_apply_hud_styling(true)
+
+	# Hide debug/depth/camera status clutter in normal gameplay unless Depth Display is enabled in Settings
+	var show_debug_hud := GameState.show_depth_overlay
+	bottom_left_badge.visible = show_debug_hud
+	ar_scan_badge.visible = false
+	ar_scan_overlay.visible = false
+	camera_btn.visible = show_debug_hud
 
 	# Collect mosquitos placed in MosquitoLayer (5 active mosquitos in the 360° room)
 	for child in mosquito_layer.get_children():
@@ -181,6 +197,7 @@ func _ready() -> void:
 				m.apply_difficulty_config(_diff_config)
 				_mosquitos.append(m)
 				m.fell_off_screen.connect(_on_mosquito_fell_off)
+				m.egg_laying_started.connect(_on_mosquito_egg_laying_started)
 				m.egg_cluster_laid.connect(_on_mosquito_egg_cluster_laid)
 
 	if _is_tutorial:
@@ -196,7 +213,7 @@ func _ready() -> void:
 		_enter_tutorial_step(TUT_AIM)
 	elif _is_time_attack:
 		score_pill.visible = false
-		paranoia_pill.visible = true
+		paranoia_pill.visible = _paranoia_enabled
 		paranoia = 0.0
 		_paranoia_decay_delay = 0.0
 		_paranoia_display = 0.0
@@ -210,6 +227,7 @@ func _ready() -> void:
 			mosquito_layer.add_child(extra)
 			extra.apply_difficulty_config(_diff_config)
 			extra.fell_off_screen.connect(_on_mosquito_fell_off)
+			extra.egg_laying_started.connect(_on_mosquito_egg_laying_started)
 			extra.egg_cluster_laid.connect(_on_mosquito_egg_cluster_laid)
 			_mosquitos.append(extra)
 		_remaining_mosquitos = _mosquitos.size()
@@ -233,8 +251,11 @@ func _ready() -> void:
 				_mosquitos[i].place_in_front(cam_yaw, yaw_off, pitch_val, depth_val)
 	else:
 		score_pill.visible = true
-		paranoia_pill.visible = false
+		paranoia_pill.visible = _paranoia_enabled
 		paranoia = 0.0
+		_paranoia_decay_delay = 0.0
+		_paranoia_display = 0.0
+		_update_paranoia_ui()
 		# Place a difficulty-appropriate mix of mosquito types around the 360° room, with 2 right in front!
 		var initial_types := _get_initial_mosquito_types()
 		var placements: Array = [
@@ -255,8 +276,6 @@ func _ready() -> void:
 	camera_controller.camera_frame_updated.connect(_on_camera_frame_updated)
 	camera_controller.camera_error.connect(_on_camera_error)
 	camera_controller.motion_delta.connect(_on_camera_motion_delta)
-	camera_controller.depth_keyframe_captured.connect(_on_depth_keyframe_captured)
-	camera_controller.depth_map_updated.connect(_on_depth_map_updated)
 
 	camera_btn.pressed.connect(_on_camera_btn_pressed)
 	mute_btn.pressed.connect(_on_mute_btn_pressed)
@@ -426,7 +445,7 @@ func _paranoia_color(level: float) -> Color:
 
 
 func _update_paranoia_ui() -> void:
-	if not _is_time_attack or paranoia_bar == null:
+	if not _paranoia_enabled or paranoia_bar == null:
 		return
 	var level := clampf(_paranoia_display, 0.0, 1.0)
 	paranoia_bar.value = level * 100.0
@@ -483,7 +502,7 @@ func _apply_hud_styling(update_hint_text: bool = false) -> void:
 		top_row_2.add_theme_constant_override("separation", 14)
 		_place_hud_items(top_row_2, [camera_btn, mute_btn, menu_btn])
 
-		top_row_3.visible = _is_time_attack
+		top_row_3.visible = _paranoia_enabled
 		top_row_3.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		top_row_3.alignment = BoxContainer.ALIGNMENT_END
 		top_row_3.add_theme_constant_override("separation", 14)
@@ -525,7 +544,7 @@ func _apply_hud_styling(update_hint_text: bool = false) -> void:
 		hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		hint_label.custom_minimum_size = Vector2(clampf(vp.x - 104.0, 560.0, 1080.0), 0.0)
-		hint_anchor.add_theme_constant_override("margin_top", 424 if _is_time_attack else 302)
+		hint_anchor.add_theme_constant_override("margin_top", 424 if _paranoia_enabled else 302)
 
 		_set_style_metrics(_tut_banner_style, 30.0, 20.0, 5, 22)
 		tut_step_title.add_theme_font_size_override("font_size", 52)
@@ -710,6 +729,7 @@ func _process(delta: float) -> void:
 		return
 
 	_shoot_cooldown = maxf(0.0, _shoot_cooldown - delta)
+	_paranoia_warn_cooldown = maxf(0.0, _paranoia_warn_cooldown - delta)
 
 	# Keyboard / Gamepad smooth aiming
 	var aim_x := Input.get_axis("aim_left", "aim_right")
@@ -733,15 +753,6 @@ func _process(delta: float) -> void:
 		if tenth_sec != _last_tenth_sec:
 			_last_tenth_sec = tenth_sec
 			_update_hud()
-		# Paranoia decays smoothly over time after a brief post-shot grace window
-		if _paranoia_decay_delay > 0.0:
-			_paranoia_decay_delay = maxf(0.0, _paranoia_decay_delay - delta)
-		elif paranoia > 0.0:
-			paranoia = maxf(0.0, paranoia - paranoia_decay_rate * delta)
-		_paranoia_display = lerpf(_paranoia_display, paranoia, clampf(delta * 14.0, 0.0, 1.0))
-		if absf(_paranoia_display - paranoia) < 0.002:
-			_paranoia_display = paranoia
-		_update_paranoia_ui()
 	else:
 		time_left = maxf(0.0, time_left - delta)
 		var whole_sec := int(ceil(time_left))
@@ -754,6 +765,19 @@ func _process(delta: float) -> void:
 		if time_left <= 0.0:
 			_finish_round()
 			return
+
+	# Paranoia decays smoothly over time after a brief post-shot grace window (Medium, Hard, Time Attack)
+	if _paranoia_enabled:
+		if _paranoia_decay_delay > 0.0:
+			_paranoia_decay_delay = maxf(0.0, _paranoia_decay_delay - delta)
+		elif paranoia > 0.0:
+			paranoia = maxf(0.0, paranoia - paranoia_decay_rate * delta)
+		_paranoia_display = lerpf(_paranoia_display, paranoia, clampf(delta * 14.0, 0.0, 1.0))
+		if absf(_paranoia_display - paranoia) < 0.002:
+			_paranoia_display = paranoia
+		if paranoia < 0.55:
+			_prev_paranoia_high = false
+		_update_paranoia_ui()
 
 	# Fade out initial controls hint
 	if _hint_timer > 0.0:
@@ -900,28 +924,37 @@ func _camera_uv_to_screen_pos(uv: Vector2, vp: Vector2) -> Vector2:
 	return offset + Vector2(uv.x * drawn_size.x, uv.y * drawn_size.y)
 
 
-func _on_depth_keyframe_captured(_kf_count: int, _baseline_progress: float, _has_depth: bool) -> void:
-	if ar_scan_overlay != null:
-		ar_scan_overlay.trigger_keyframe_pulse()
-
-
-func _on_depth_map_updated(_depth_map: PackedFloat32Array, _cols: int, _rows: int) -> void:
-	if ar_scan_overlay != null:
-		ar_scan_overlay.trigger_depth_sweep()
+func _get_camera_draw_rect(vp: Vector2) -> Rect2:
+	var tex := camera_feed_rect.texture
+	if tex == null:
+		return Rect2(Vector2.ZERO, vp)
+	var tex_size := tex.get_size()
+	if tex_size.x <= 0.0 or tex_size.y <= 0.0:
+		return Rect2(Vector2.ZERO, vp)
+	var scale_f := maxf(vp.x / tex_size.x, vp.y / tex_size.y)
+	var drawn_size := tex_size * scale_f
+	var offset := (vp - drawn_size) * 0.5
+	return Rect2(offset, drawn_size)
 
 
 func _update_ar_scan_visuals(delta: float) -> void:
+	var show_depth := GameState.show_depth_overlay
 	var ar_live := (
 		not _is_tutorial
 		and not _round_finished
 		and camera_controller.is_camera_active
 		and camera_controller.has_live_frame
 	)
+	var show_depth_live := show_depth and ar_live
+	if bottom_left_badge != null:
+		bottom_left_badge.visible = show_depth
+	if camera_btn != null:
+		camera_btn.visible = show_depth
 	if ar_scan_overlay != null:
-		ar_scan_overlay.visible = ar_live
+		ar_scan_overlay.visible = show_depth_live
 	if ar_scan_badge != null:
-		ar_scan_badge.visible = ar_live
-	if not ar_live:
+		ar_scan_badge.visible = show_depth_live
+	if not show_depth_live:
 		return
 
 	var vp := get_viewport_rect().size
@@ -929,56 +962,24 @@ func _update_ar_scan_visuals(delta: float) -> void:
 		return
 
 	var scan_status: Dictionary = camera_controller.get_depth_scan_status()
-	var spots: Array[Dictionary] = camera_controller.get_vertical_edge_landing_spots()
-
-	# Project detected vertical edge spots to screen coordinates for the overlay
-	var edge_markers: Array[Dictionary] = []
-	for spot in spots:
-		var uv: Vector2 = spot.get("screen_uv", Vector2(0.5, 0.5))
-		var sp := _camera_uv_to_screen_pos(uv, vp)
-		if sp.x < -30.0 or sp.x > vp.x + 30.0 or sp.y < -30.0 or sp.y > vp.y + 30.0:
-			continue
-		edge_markers.append({
-			"pos": sp,
-			"scale": float(spot.get("scale", 1.0)),
-			"has_depth": bool(spot.get("has_depth", false)),
-			"edge_side": float(spot.get("edge_side", 1.0)),
-		})
-
-	# Project active egg-laying / approaching mosquito target edges as prominent warning beacons
-	var nesting_beacons: Array[Dictionary] = []
-	var half_fov_x := FOV_X_RAD * 0.5
-	var half_fov_y := FOV_Y_RAD * 0.5
-	for m in _mosquitos:
-		if not is_instance_valid(m) or not m.is_nesting_active():
-			continue
-		var info: Dictionary = m.get_edge_target_info()
-		var t_yaw := float(info.get("yaw", m.world_yaw))
-		var t_pitch := float(info.get("pitch", m.world_pitch))
-		var rel_yaw := wrapf(t_yaw - cam_yaw, -PI, PI)
-		var rel_pitch := t_pitch - cam_pitch
-		if absf(rel_yaw) <= half_fov_x * 1.18 and absf(rel_pitch) <= half_fov_y * 1.35:
-			var nx := rel_yaw / half_fov_x
-			var ny := rel_pitch / half_fov_y
-			var target_pos := Vector2(vp.x * (0.5 + nx * 0.5), vp.y * (0.5 + ny * 0.5))
-			nesting_beacons.append({
-				"pos": target_pos,
-				"bug_pos": m.position,
-				"bug_visible": m.visible and m.is_on_screen,
-				"laying": bool(info.get("laying", false)),
-				"progress": float(info.get("progress", 0.0)),
-				"scale": float(info.get("depth", 1.0)),
-				"edge_side": float(info.get("edge_side", 1.0)),
-			})
+	var has_depth := bool(scan_status.get("has_depth", false))
+	var cam_rect := _get_camera_draw_rect(vp)
 
 	if ar_scan_overlay != null:
-		ar_scan_overlay.update_overlay(delta, vp, scan_status, edge_markers, nesting_beacons)
+		ar_scan_overlay.update_depth_overlay(
+			delta,
+			vp,
+			cam_rect,
+			camera_controller.get_depth_map(),
+			camera_controller.get_depth_confidence(),
+			camera_controller.get_depth_grid_size(),
+			has_depth
+		)
 
-	# Update compact bottom-left AR scan status badge
-	var has_depth := bool(scan_status.get("has_depth", false))
+	# Update compact bottom-left depth status badge only when Depth Display is enabled
 	var kf_count := int(scan_status.get("keyframe_count", 0))
 	var max_kf := int(scan_status.get("max_keyframes", 6))
-	var edge_cnt := edge_markers.size()
+	var edge_cnt := int(scan_status.get("edge_count", 0))
 	if ar_scan_label != null:
 		if has_depth:
 			ar_scan_label.text = GameState.tr_text("ar_scan_locked") % edge_cnt
@@ -1005,8 +1006,6 @@ func _update_ar_scan_visuals(delta: float) -> void:
 func _update_ar_egg_laying(delta: float) -> void:
 	if _is_tutorial or _round_finished:
 		return
-	if _egg_laying_toast_cooldown > 0.0:
-		_egg_laying_toast_cooldown = maxf(0.0, _egg_laying_toast_cooldown - delta)
 	if not (camera_controller.is_camera_active and camera_controller.has_live_frame):
 		return
 
@@ -1088,9 +1087,13 @@ func _update_ar_egg_laying(delta: float) -> void:
 			best_bug = m
 
 	if best_bug != null and best_bug.start_approach_edge(chosen_yaw, chosen_pitch, chosen_depth, chosen_side):
-		if _egg_laying_toast_cooldown <= 0.0:
-			_egg_laying_toast_cooldown = 14.0
-			_show_status_toast(GameState.tr_text("toast_egg_laying"), 3.2, false)
+		AudioManager.play_sfx("egg_lay_start", -3.0, 0.08)
+
+
+func _on_mosquito_egg_laying_started(_mosquito: MosquitoEntity) -> void:
+	if _round_finished or _is_tutorial:
+		return
+	AudioManager.play_sfx("egg_lay_start", -1.5, 0.06)
 
 
 func _on_mosquito_egg_cluster_laid(
@@ -1102,6 +1105,7 @@ func _on_mosquito_egg_cluster_laid(
 ) -> void:
 	if _round_finished or _is_tutorial:
 		return
+	AudioManager.play_sfx("egg_laid", -1.0, 0.08)
 	var cluster := EGG_CLUSTER_SCENE.instantiate() as EggClusterEntity
 	mosquito_layer.add_child(cluster)
 	var hatch_sec := 7.0
@@ -1150,6 +1154,7 @@ func _on_egg_cluster_hatched(cluster: EggClusterEntity) -> void:
 		var pitch_jitter := randf_range(-0.10, 0.10)
 		baby.place_in_front(c_yaw, yaw_jitter, clampf(c_pitch + pitch_jitter, -0.32, 0.32), c_depth)
 		baby.fell_off_screen.connect(_on_mosquito_fell_off)
+		baby.egg_laying_started.connect(_on_mosquito_egg_laying_started)
 		baby.egg_cluster_laid.connect(_on_mosquito_egg_cluster_laid)
 		_mosquitos.append(baby)
 		spawned += 1
@@ -1159,7 +1164,7 @@ func _on_egg_cluster_hatched(cluster: EggClusterEntity) -> void:
 		_target_mosquitos += spawned
 		_update_hud()
 
-	AudioManager.play_sfx("egg_hatch", -1.0, 0.08)
+	AudioManager.play_sfx("egg_hatch", -0.5, 0.08)
 	if was_on_screen:
 		_spawn_hit_particles(c_pos, ComicParticleBurst.BurstKind.EGG_HATCH, maxf(0.85, c_depth))
 		_spawn_comic_burst(c_pos, "egg_hatch", "", 1.05, Color(1.0, 0.78, 0.56, 1.0), Color(0.95, 0.24, 0.12, 1.0))
@@ -1170,7 +1175,6 @@ func _on_egg_cluster_hatched(cluster: EggClusterEntity) -> void:
 				Color(1.0, 0.44, 0.20, 1.0),
 				1.12
 			)
-	_show_status_toast(GameState.tr_text("toast_eggs_hatched"), 3.4, true)
 
 
 func _update_mosquitos(delta: float) -> void:
@@ -1180,7 +1184,7 @@ func _update_mosquitos(delta: float) -> void:
 	var best_left: MosquitoEntity = null
 	var best_right: MosquitoEntity = null
 
-	var active_paranoia := paranoia if _is_time_attack else 0.0
+	var active_paranoia := paranoia if _paranoia_enabled else 0.0
 	for m in _mosquitos:
 		if not is_instance_valid(m):
 			continue
@@ -1431,9 +1435,13 @@ func _fire_cannon() -> void:
 	_shoot_cooldown = 0.14
 	shots_fired += 1
 
-	if _is_time_attack:
+	if _paranoia_enabled:
 		paranoia = clampf(paranoia + paranoia_per_shot, 0.0, 1.0)
 		_paranoia_decay_delay = paranoia_decay_grace
+		if paranoia >= 0.72 and not _prev_paranoia_high and _paranoia_warn_cooldown <= 0.0:
+			_prev_paranoia_high = true
+			_paranoia_warn_cooldown = 3.5
+			AudioManager.play_sfx("paranoia_warn", -4.0, 0.06)
 
 	AudioManager.play_sfx("shoot", -3.0, 0.1)
 
@@ -1569,6 +1577,7 @@ func _fire_cannon() -> void:
 						popup_text = GameState.tr_text("callout_golden") % total_pts
 					popup_scale = 1.35
 			if was_laying:
+				AudioManager.play_sfx("nesting_bonus", -1.5, 0.05)
 				_spawn_hit_particles(hit_pos, ComicParticleBurst.BurstKind.EGG_POP, hit_scale * 0.9)
 			_spawn_floating_text(
 				hit_pos + Vector2(0.0, -52.0),
@@ -1751,10 +1760,11 @@ func _on_camera_status_changed(active: bool, status_text: String) -> void:
 	if active:
 		mode_badge_label.add_theme_color_override("font_color", Color(0.32, 1.0, 0.48, 1.0))
 		camera_btn.text = GameState.tr_text("camera_on_btn")
-		if GameState.is_touch_device():
-			_show_status_toast(GameState.tr_text("toast_cam_active_touch"), 4.0, false)
-		else:
-			_show_status_toast(GameState.tr_text("toast_cam_active_desktop"), 4.0, false)
+		if GameState.show_depth_overlay:
+			if GameState.is_touch_device():
+				_show_status_toast(GameState.tr_text("toast_cam_active_touch"), 3.2, false)
+			else:
+				_show_status_toast(GameState.tr_text("toast_cam_active_desktop"), 3.2, false)
 	else:
 		mode_badge_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.25, 1.0))
 		camera_btn.text = GameState.tr_text("camera_starting_btn") if camera_controller.is_requesting else GameState.tr_text("camera_btn")

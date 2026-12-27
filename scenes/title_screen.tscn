@@ -301,7 +301,34 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_board")
 
-[node name="LeaderboardList" type="VBoxContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/LeaderboardPanel"]
+[node name="LeaderboardVBox" type="VBoxContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/LeaderboardPanel"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="SortRow" type="HBoxContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/LeaderboardPanel/LeaderboardVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 2
+
+[node name="SortPrimaryButton" type="Button" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/LeaderboardPanel/LeaderboardVBox/SortRow"]
+custom_minimum_size = Vector2(96, 30)
+layout_mode = 2
+focus_mode = 0
+text = "PUNKTE ▼"
+
+[node name="SortHitsButton" type="Button" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/LeaderboardPanel/LeaderboardVBox/SortRow"]
+custom_minimum_size = Vector2(78, 30)
+layout_mode = 2
+focus_mode = 0
+text = "TREFFER"
+
+[node name="SortAccButton" type="Button" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/LeaderboardPanel/LeaderboardVBox/SortRow"]
+custom_minimum_size = Vector2(78, 30)
+layout_mode = 2
+focus_mode = 0
+text = "QUOTE"
+
+[node name="LeaderboardList" type="VBoxContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/LeaderboardPanel/LeaderboardVBox"]
 layout_mode = 2
 theme_override_constants/separation = 5
 
