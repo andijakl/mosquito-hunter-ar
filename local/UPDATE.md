@@ -49,6 +49,8 @@ How to bring a new Pillowfort release into this folder, check our fixes, and bui
    git add -A && git commit -m "Update to new Pillowfort version" && git push
    ```
 
+7. **Android app** (optional): see [ANDROID.md](ANDROID.md). The build script checks whether the app still fits the new version.
+
 ## What to test
 
 - Allow the camera: the live image appears. With the depth display turned on in the settings, the badge at the bottom left says "LIVE-KAMERA AKTIV".
@@ -102,3 +104,4 @@ This is not a bug in the game. The browser blocks the camera if the surrounding 
 | 2026-12-25 | Added saving outside of Pillowfort. All fixes still included, nothing to restore. New: tutorial, difficulty levels, eggs, AR depth scan |
 | 2026-12-27 | All previous fixes still included. Depth estimation corrected (`pillowfort-prompt-depth.md`). New: depth display setting, paranoia also in other modes, music per difficulty |
 | 2026-12-28 | Motion and depth fixes taken over by Pillowfort without changes. New: pause menu, "too dark" notice (layout corrected, `pillowfort-prompt-ui.md`), on-screen keyboard for the player name, splash screen. Also fixed: settings button at the top right |
+| 2026-12-28, second release | All fixes taken over by Pillowfort, nothing to restore. New: buzzing sounds of the mosquitos, improved hit sounds. Android app added (`ANDROID.md`) |

@@ -70,6 +70,9 @@ cp "$ROOT/assets/sprites/icon_mosquito.png" "$TMP/out/index.apple-touch-icon.png
 mkdir "$TMP/out/licenses"
 cp "$ROOT/LICENSE" "$ROOT/LICENSES.txt" "$ROOT/THIRD-PARTY.txt" "$ROOT/assets/fonts/OFL.txt" "$TMP/out/licenses/"
 
+# Google Play requires a public privacy policy for the Android app
+cp "$ROOT/docs/privacy.html" "$TMP/out/"
+
 mkdir -p "$ROOT/build/web"
 touch "$ROOT/build/.gdignore" # Godot must not import the exported files
 cp -r "$TMP/out/"* "$ROOT/build/web/"

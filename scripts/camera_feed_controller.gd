@@ -1311,3 +1311,4 @@ func _detect_vertical_edge_spots(cur_luma: PackedByteArray, now_sec: float) -> v
 	_vertical_edge_spots = selected
 	_vertical_edge_updated_sec = now_sec
 	vertical_edges_updated.emit(_vertical_edge_spots)
+

@@ -5,3 +5,6 @@ build/
 # Created by local/fixes.py --apply
 local/backup/
 __pycache__/
+# Keys for Google Play, normally stored outside of the project
+*.jks
+*.keystore

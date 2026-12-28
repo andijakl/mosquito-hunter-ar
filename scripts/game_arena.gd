@@ -128,6 +128,7 @@ var paranoia: float = 0.0
 var _paranoia_decay_delay: float = 0.0
 var _paranoia_display: float = 0.0
 var _paranoia_warn_cooldown: float = 0.0
+var _proximity_buzz_cooldown: float = 2.0
 var _prev_paranoia_high: bool = false
 var score: int = 0
 var hits: int = 0
@@ -795,12 +796,42 @@ func _apply_hud_styling(update_hint_text: bool = false) -> void:
 		_refresh_tutorial_text()
 
 
+## A label that wraps its text needs a minimum width, otherwise it shrinks to one letter per line.
+func _layout_darkness_banner() -> void:
+	var vp := get_viewport_rect().size
+	var mode := GameState.get_ui_layout_mode(vp)
+	var font_size := 18
+	var text_width := 620.0
+	var top := 66
+	if mode == GameState.UI_MODE_PORTRAIT:
+		font_size = 40
+		text_width = clampf(vp.x - 240.0, 480.0, 960.0)
+		top = 424 if _paranoia_enabled else 302
+		_set_style_metrics(_darkness_style, 28.0, 18.0, 4, 20)
+	elif mode == GameState.UI_MODE_TOUCH_LANDSCAPE:
+		font_size = 24
+		text_width = clampf(vp.x - 320.0, 420.0, 820.0)
+		top = 104
+		_set_style_metrics(_darkness_style, 20.0, 10.0, 3, 14)
+	else:
+		_set_style_metrics(_darkness_style, 18.0, 8.0, 3, 12)
+	if _is_tutorial:
+		# Below the box with the instructions
+		top = tutorial_anchor.get_theme_constant("margin_top") + int(tutorial_banner.size.y) + 14
+	darkness_label.add_theme_font_override("font", GameState.get_body_font())
+	darkness_label.add_theme_font_size_override("font_size", font_size)
+	darkness_icon_label.add_theme_font_size_override("font_size", font_size + 4)
+	darkness_label.custom_minimum_size = Vector2(text_width, 0.0)
+	darkness_anchor.add_theme_constant_override("margin_top", top)
+
+
 func _process(delta: float) -> void:
 	if _round_finished or _is_paused:
 		return
 
 	_shoot_cooldown = maxf(0.0, _shoot_cooldown - delta)
 	_paranoia_warn_cooldown = maxf(0.0, _paranoia_warn_cooldown - delta)
+	_proximity_buzz_cooldown = maxf(0.0, _proximity_buzz_cooldown - delta)
 
 	# Keyboard / Gamepad smooth aiming
 	var aim_x := Input.get_axis("aim_left", "aim_right")
@@ -1256,6 +1287,8 @@ func _update_mosquitos(delta: float) -> void:
 	var best_right: MosquitoEntity = null
 
 	var active_paranoia := paranoia if _paranoia_enabled else 0.0
+	var closest_bug: MosquitoEntity = null
+	var closest_bug_dist := 1e9
 	for m in _mosquitos:
 		if not is_instance_valid(m):
 			continue
@@ -1263,6 +1296,9 @@ func _update_mosquitos(delta: float) -> void:
 		if m.is_shootable():
 			if m.is_on_screen:
 				var dist := m.position.distance_to(center)
+				if dist < closest_bug_dist:
+					closest_bug_dist = dist
+					closest_bug = m
 				if dist <= (crosshair.outer_radius + m.current_screen_radius * 0.65):
 					locked = true
 			else:
@@ -1270,6 +1306,12 @@ func _update_mosquitos(delta: float) -> void:
 					best_left = _choose_radar_target(best_left, m)
 				elif m.screen_dir_hint > 0.0:
 					best_right = _choose_radar_target(best_right, m)
+
+	if not _is_tutorial and _proximity_buzz_cooldown <= 0.0 and closest_bug != null:
+		var prox_radius := crosshair.outer_radius + closest_bug.current_screen_radius * 1.45
+		if closest_bug_dist <= prox_radius:
+			if AudioManager.play_sfx_throttled("buzz_proximity", 1.8, -11.5, 0.08, closest_bug.get_buzz_pitch(), "mosquito_buzz"):
+				_proximity_buzz_cooldown = randf_range(4.2, 7.0)
 
 	# Update hatching egg clusters (iterate over a copy since hatching modifies _egg_clusters)
 	var egg_left_urgent := false
@@ -1541,11 +1583,16 @@ func _fire_cannon() -> void:
 	var hit_target: MosquitoEntity = null
 	var hit_egg: EggClusterEntity = null
 	var best_dist := 1e9
+	var near_miss_bug: MosquitoEntity = null
+	var near_miss_dist := 1e9
 
 	for m in _mosquitos:
 		if not is_instance_valid(m) or not m.is_shootable() or not m.is_on_screen:
 			continue
 		var dist := m.position.distance_to(center)
+		if dist < near_miss_dist:
+			near_miss_dist = dist
+			near_miss_bug = m
 		var max_hit_dist := crosshair.outer_radius + m.current_screen_radius * 0.72
 		if dist <= max_hit_dist and dist < best_dist:
 			best_dist = dist
@@ -1578,7 +1625,7 @@ func _fire_cannon() -> void:
 		_trigger_screen_shake(12.0, 0.21, Vector2(0.0, 8.0), 50.0)
 		_trigger_screen_flash(Color(0.62, 1.0, 0.34, 0.18), 0.10)
 		_hit_stop_timer = 0.034
-		AudioManager.play_sfx("egg_pop", -0.5, 0.10)
+		AudioManager.play_sfx("egg_pop", -0.3, 0.10)
 		_spawn_hit_particles(egg_pos, ComicParticleBurst.BurstKind.EGG_POP, egg_scale)
 		_spawn_comic_burst(egg_pos, "egg_pop", "", 1.08, Color(0.76, 1.0, 0.56, 1.0), Color(0.12, 0.68, 0.18, 1.0))
 		var egg_popup := GameState.tr_text("callout_egg_pop_ta") if _is_time_attack else (GameState.tr_text("callout_egg_pop") % egg_pts)
@@ -1597,7 +1644,7 @@ func _fire_cannon() -> void:
 			_trigger_screen_flash(Color(0.9, 0.95, 1.0, 0.22), 0.12)
 			_hit_stop_timer = 0.045
 
-			AudioManager.play_sfx("armor_hit", -0.5, 0.08)
+			AudioManager.play_sfx("armor_hit", -0.2, 0.07)
 			_spawn_hit_particles(hit_pos, ComicParticleBurst.BurstKind.ARMOR_CRACK, hit_scale)
 			_spawn_comic_burst(hit_pos, "armor_crack", "", 0.92, Color(0.84, 0.90, 1.0, 1.0), Color(0.72, 0.42, 1.0, 1.0))
 			_spawn_helmet_debris(hit_pos, hit_scale)
@@ -1629,7 +1676,7 @@ func _fire_cannon() -> void:
 					_trigger_screen_shake(10.5, 0.19, Vector2(0.0, 7.0), 48.0)
 					_trigger_screen_flash(Color(1.0, 0.96, 0.72, 0.15), 0.09)
 					_hit_stop_timer = 0.032
-					AudioManager.play_sfx("hit_standard", -1.0, 0.10)
+					AudioManager.play_sfx("hit_standard", -0.5, 0.09)
 					_spawn_hit_particles(hit_pos, ComicParticleBurst.BurstKind.STANDARD_KILL, hit_scale)
 					_spawn_comic_burst(hit_pos, "nest_bonus" if was_laying else "standard", "", 1.12 if was_laying else 1.0, Color.WHITE, Color(1.0, 0.16, 0.12, 1.0))
 				MosquitoEntity.MosquitoType.SPEEDSTER:
@@ -1638,7 +1685,7 @@ func _fire_cannon() -> void:
 					_trigger_screen_shake(13.5, 0.23, Vector2(0.0, 8.0), 62.0)
 					_trigger_screen_flash(Color(0.42, 1.0, 0.78, 0.19), 0.11)
 					_hit_stop_timer = 0.038
-					AudioManager.play_sfx("hit_speedster", -1.0, 0.12)
+					AudioManager.play_sfx("hit_speedster", -0.5, 0.10)
 					_spawn_hit_particles(hit_pos, ComicParticleBurst.BurstKind.SPEEDSTER_KILL, hit_scale)
 					_spawn_comic_burst(hit_pos, "nest_bonus" if was_laying else "speedster", "", 1.18 if was_laying else 1.12, Color(0.76, 1.0, 0.88, 1.0), Color(0.08, 0.72, 0.34, 1.0))
 					if not _is_time_attack and not was_laying:
@@ -1650,7 +1697,7 @@ func _fire_cannon() -> void:
 					_trigger_screen_shake(17.5, 0.28, Vector2(0.0, 12.0), 40.0)
 					_trigger_screen_flash(Color(1.0, 0.65, 0.85, 0.22), 0.13)
 					_hit_stop_timer = 0.052
-					AudioManager.play_sfx("hit_armored", -0.5, 0.08)
+					AudioManager.play_sfx("hit_armored", -0.2, 0.07)
 					_spawn_hit_particles(hit_pos, ComicParticleBurst.BurstKind.ARMORED_KILL, hit_scale)
 					_spawn_comic_burst(hit_pos, "nest_bonus" if was_laying else "armored_kill", "", 1.24 if was_laying else 1.22, Color(1.0, 0.82, 0.94, 1.0), Color(0.76, 0.12, 0.44, 1.0))
 					if not _is_time_attack and not was_laying:
@@ -1662,14 +1709,14 @@ func _fire_cannon() -> void:
 					_trigger_screen_shake(19.5, 0.34, Vector2(0.0, 13.0), 46.0)
 					_trigger_screen_flash(Color(1.0, 0.94, 0.42, 0.26), 0.16)
 					_hit_stop_timer = 0.060
-					AudioManager.play_sfx("hit_golden", -0.5, 0.04)
+					AudioManager.play_sfx("hit_golden", -0.2, 0.04)
 					_spawn_hit_particles(hit_pos, ComicParticleBurst.BurstKind.GOLDEN_KILL, hit_scale * 1.1)
 					_spawn_comic_burst(hit_pos, "golden", "", 1.34, Color(1.0, 0.95, 0.55, 1.0), Color(0.92, 0.42, 0.02, 1.0))
 					if not _is_time_attack:
 						popup_text = GameState.tr_text("callout_golden") % total_pts
 					popup_scale = 1.35
 			if was_laying:
-				AudioManager.play_sfx("nesting_bonus", -1.5, 0.05)
+				AudioManager.play_sfx("nesting_bonus", -1.2, 0.05)
 				_spawn_hit_particles(hit_pos, ComicParticleBurst.BurstKind.EGG_POP, hit_scale * 0.9)
 			_spawn_floating_text(
 				hit_pos + Vector2(0.0, -52.0),
@@ -1688,7 +1735,13 @@ func _fire_cannon() -> void:
 		cannon.fire_recoil(0.65, Color(1.0, 0.92, 0.78, 0.75))
 		crosshair.trigger_shot_kick("miss")
 		_trigger_screen_shake(3.2, 0.08, Vector2(0.0, 3.2), 54.0)
-		AudioManager.play_sfx("miss", -6.0, 0.08)
+		AudioManager.play_sfx("miss", -2.5, 0.08)
+		if near_miss_bug != null:
+			var near_radius := crosshair.outer_radius + near_miss_bug.current_screen_radius * 2.35
+			if near_miss_dist <= near_radius:
+				AudioManager.play_sfx_throttled("buzz_taunt", 0.95, -8.5, 0.10, near_miss_bug.get_buzz_pitch(), "mosquito_buzz")
+			elif _paranoia_enabled and paranoia >= 0.42:
+				AudioManager.play_sfx_throttled("buzz_flee", 1.65, -9.5, 0.10, near_miss_bug.get_buzz_pitch(), "mosquito_buzz")
 		if not _is_time_attack and not _is_tutorial:
 			score = maxi(0, score - _miss_penalty)
 			_spawn_floating_text(center + Vector2(0.0, -48.0), "-%d" % _miss_penalty, Color(1.0, 0.32, 0.25, 1.0), 0.95)
@@ -2121,32 +2174,3 @@ func _on_menu_btn_pressed() -> void:
 	camera_controller.stop_camera()
 	GameState.is_tutorial_mode = false
 	get_tree().change_scene_to_file("res://scenes/title_screen.tscn")
-
-
-## A label that wraps its text needs a minimum width, otherwise it shrinks to one letter per line.
-func _layout_darkness_banner() -> void:
-	var vp := get_viewport_rect().size
-	var mode := GameState.get_ui_layout_mode(vp)
-	var font_size := 18
-	var text_width := 620.0
-	var top := 66
-	if mode == GameState.UI_MODE_PORTRAIT:
-		font_size = 40
-		text_width = clampf(vp.x - 240.0, 480.0, 960.0)
-		top = 424 if _paranoia_enabled else 302
-		_set_style_metrics(_darkness_style, 28.0, 18.0, 4, 20)
-	elif mode == GameState.UI_MODE_TOUCH_LANDSCAPE:
-		font_size = 24
-		text_width = clampf(vp.x - 320.0, 420.0, 820.0)
-		top = 104
-		_set_style_metrics(_darkness_style, 20.0, 10.0, 3, 14)
-	else:
-		_set_style_metrics(_darkness_style, 18.0, 8.0, 3, 12)
-	if _is_tutorial:
-		# Below the box with the instructions
-		top = tutorial_anchor.get_theme_constant("margin_top") + int(tutorial_banner.size.y) + 14
-	darkness_label.add_theme_font_override("font", GameState.get_body_font())
-	darkness_label.add_theme_font_size_override("font_size", font_size)
-	darkness_icon_label.add_theme_font_size_override("font_size", font_size + 4)
-	darkness_label.custom_minimum_size = Vector2(text_width, 0.0)
-	darkness_anchor.add_theme_constant_override("margin_top", top)

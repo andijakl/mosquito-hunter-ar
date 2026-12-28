@@ -10,5 +10,5 @@ Noto Sans:            Copyright 2012 Google Inc. All Rights Reserved.
 Noto Sans Symbols 2:  Copyright 2017 Google Inc. All Rights Reserved.
 Noto Emoji:           Copyright 2013, 2022 Google Inc. All Rights Reserved.
 
-Godot Engine, part of the web version: MIT License, see LICENSES.txt.
+Godot Engine, part of the web version and the Android app: MIT License, see LICENSES.txt.
 Components included in Godot: https://godotengine.org/license/

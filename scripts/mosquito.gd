@@ -826,6 +826,18 @@ func update_mosquito(
 			sparkle_particles.emitting = false
 
 
+func get_buzz_pitch() -> float:
+	match mosquito_type:
+		MosquitoType.SPEEDSTER:
+			return 1.18
+		MosquitoType.ARMORED:
+			return 0.78
+		MosquitoType.GOLDEN:
+			return 1.26
+		_:
+			return 1.0
+
+
 func _trigger_evade_dart(away_vec: Vector2) -> void:
 	var away := away_vec
 	if away.length() < 12.0:
@@ -845,7 +857,7 @@ func _trigger_evade_dart(away_vec: Vector2) -> void:
 	_evade_cooldown = 1.65 * difficulty_evade_cd_mult
 	_wander_timer = 0.65
 	_dash_squash = 0.35 + 0.45 * evade_str
-	AudioManager.play_sfx("evade", -7.5, 0.14)
+	AudioManager.play_sfx_throttled("evade", 0.35, -5.5, 0.14, get_buzz_pitch(), "mosquito_buzz")
 
 
 func take_hit() -> HitResult:

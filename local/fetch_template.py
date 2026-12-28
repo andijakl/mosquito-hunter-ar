@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Loads only web_nothreads_release.zip out of the 1.3 GB Godot template archive (HTTP range requests)."""
+"""Loads a single file out of the 1.3 GB Godot template archive (HTTP range requests)."""
 import io
 import os
 import sys
@@ -38,8 +38,9 @@ class HttpFile(io.RawIOBase):
 
 
 url, target = sys.argv[1:3]
+name = os.path.basename(target)
 with zipfile.ZipFile(io.BufferedReader(HttpFile(url), 1 << 20)) as archive:
-    data = archive.read("templates/web_nothreads_release.zip")
+    data = archive.read("templates/" + name)
 with open(target + ".part", "wb") as f:
     f.write(data)
 os.replace(target + ".part", target)

@@ -10,6 +10,7 @@ var _bgm_track_index: Dictionary = {}
 var _sfx_players: Array[AudioStreamPlayer] = []
 var _sfx_index: int = 0
 var _sfx_streams: Dictionary = {}
+var _sfx_last_played: Dictionary = {}
 var _bgm_started_once: bool = false
 
 
@@ -41,7 +42,7 @@ func _ready() -> void:
 		"res://assets/audio/bgm_time_attack.mp3",
 	])
 
-	for i in range(10):
+	for i in range(12):
 		var p := AudioStreamPlayer.new()
 		p.name = "SfxPlayer_%d" % i
 		p.autoplay = false
@@ -60,6 +61,9 @@ func _ready() -> void:
 	_load_sfx("armor_hit", "res://assets/audio/armor_hit.wav")
 	_load_sfx("gold_hit", "res://assets/audio/gold_hit.wav")
 	_load_sfx("evade", "res://assets/audio/evade.wav")
+	_load_sfx("buzz_taunt", "res://assets/audio/buzz_taunt.wav")
+	_load_sfx("buzz_flee", "res://assets/audio/buzz_flee.wav")
+	_load_sfx("buzz_proximity", "res://assets/audio/buzz_proximity.wav")
 	_load_sfx("egg_pop", "res://assets/audio/egg_pop.wav")
 	_load_sfx("egg_hatch", "res://assets/audio/egg_hatch.wav")
 	_load_sfx("egg_lay_start", "res://assets/audio/egg_lay_start.wav")
@@ -211,12 +215,38 @@ func _load_sfx(key: String, path: String) -> void:
 			_sfx_streams[key] = stream
 
 
-func play_sfx(key: String, volume_db: float = -2.0, pitch_variance: float = 0.08) -> void:
+func play_sfx(
+	key: String,
+	volume_db: float = -2.0,
+	pitch_variance: float = 0.08,
+	pitch_center: float = 1.0
+) -> void:
 	if not sfx_enabled or not _sfx_streams.has(key):
 		return
 	var player := _sfx_players[_sfx_index]
 	_sfx_index = (_sfx_index + 1) % _sfx_players.size()
 	player.stream = _sfx_streams[key]
 	player.volume_db = volume_db
-	player.pitch_scale = randf_range(1.0 - pitch_variance, 1.0 + pitch_variance)
+	var p := pitch_center * randf_range(1.0 - pitch_variance, 1.0 + pitch_variance)
+	player.pitch_scale = clampf(p, 0.5, 2.0)
 	player.play()
+
+
+func play_sfx_throttled(
+	key: String,
+	min_interval_sec: float,
+	volume_db: float = -2.0,
+	pitch_variance: float = 0.08,
+	pitch_center: float = 1.0,
+	throttle_group: String = ""
+) -> bool:
+	if not sfx_enabled or not _sfx_streams.has(key):
+		return false
+	var group_key := throttle_group if not throttle_group.is_empty() else key
+	var now := Time.get_ticks_msec() * 0.001
+	var last_time := float(_sfx_last_played.get(group_key, -999.0))
+	if (now - last_time) < min_interval_sec:
+		return false
+	_sfx_last_played[group_key] = now
+	play_sfx(key, volume_db, pitch_variance, pitch_center)
+	return true

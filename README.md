@@ -37,7 +37,7 @@ The game starts in German. You can switch to English in the settings (*Einstellu
 
 ## Privacy
 
-The camera image is only processed on your device. It is not stored or uploaded. High scores and settings are saved in your browser.
+The camera image is only processed on your device. It is not stored or uploaded. High scores and settings are saved in your browser. Details: [privacy policy](https://andijakl.github.io/mosquito-hunter-ar/privacy.html).
 
 ## How it works
 
@@ -71,6 +71,18 @@ Then open http://localhost:8060. The script downloads the matching Godot version
 
 To edit the game, open the folder in Godot 4.5.2. Every push to the `main` branch is published to GitHub Pages automatically.
 
+### Android app
+
+The same project can also be built as an Android app, which uses the native camera instead of the browser:
+
+```bash
+./local/build_android.sh apk
+```
+
+[`local/ANDROID.md`](local/ANDROID.md) describes how it works, how to install it, and what is needed for a release on Google Play.
+
+### Updates
+
 The game was created with Google Pillowfort. [`local/UPDATE.md`](local/UPDATE.md) describes how to bring in a new version from there without losing the changes made in this repository.
 
 ## License
@@ -78,7 +90,7 @@ The game was created with Google Pillowfort. [`local/UPDATE.md`](local/UPDATE.md
 [MIT](LICENSE), except for the parts below:
 
 - Fonts (Bangers, Varela Round, Noto Sans, Noto Sans Symbols 2, Noto Emoji): [SIL Open Font License 1.1](assets/fonts/OFL.txt), copyright notices in [THIRD-PARTY.txt](THIRD-PARTY.txt)
-- Godot Engine, part of the web version: MIT, see [LICENSES.txt](LICENSES.txt) and [godotengine.org/license](https://godotengine.org/license/)
+- Godot Engine, part of the web version and the Android app: MIT, see [LICENSES.txt](LICENSES.txt) and [godotengine.org/license](https://godotengine.org/license/)
 
 Code, graphics and audio were largely generated with AI. The MIT license applies to the extent that they are protected by copyright.
 
