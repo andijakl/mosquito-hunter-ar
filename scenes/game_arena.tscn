@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://scripts/game_arena.gd" id="1_arena"]
 [ext_resource type="Script" path="res://scripts/camera_feed_controller.gd" id="2_cam"]
@@ -58,6 +58,41 @@ content_margin_left = 18.0
 content_margin_top = 8.0
 content_margin_right = 18.0
 content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_darkness"]
+bg_color = Color(0.09, 0.12, 0.17, 0.94)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 0.72, 0.12, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0.02, 0.03, 0.05, 0.9)
+shadow_size = 0
+shadow_offset = Vector2(4, 5)
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_darkness_badge"]
+bg_color = Color(1, 0.76, 0.12, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.04, 0.05, 0.07, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_radar"]
 bg_color = Color(1, 0.85, 0.12, 0.94)
@@ -139,6 +174,17 @@ content_margin_bottom = 4.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tut_header"]
 bg_color = Color(0.11, 0.42, 0.25, 1)
+border_width_bottom = 4
+border_color = Color(0.04, 0.05, 0.07, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pause_header"]
+bg_color = Color(0.07, 0.25, 0.33, 1)
 border_width_bottom = 4
 border_color = Color(0.04, 0.05, 0.07, 1)
 corner_radius_top_left = 14
@@ -378,6 +424,14 @@ mouse_filter = 2
 theme_override_constants/separation = 12
 alignment = 2
 
+[node name="PauseButton" type="Button" parent="HUDLayer/HudRoot/Margin"]
+custom_minimum_size = Vector2(104, 44)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+focus_mode = 0
+text = "PAUSE"
+
 [node name="BottomLeftStack" type="VBoxContainer" parent="HUDLayer/HudRoot/Margin"]
 layout_mode = 2
 size_flags_horizontal = 0
@@ -432,6 +486,54 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.98, 0.9, 1)
 theme_override_font_sizes/font_size = 17
 text = "Maus bewegen / Pfeiltasten zum Zielen • Klick oder Leertaste zum Schießen!"
+
+[node name="DarknessAnchor" type="MarginContainer" parent="HUDLayer/HudRoot/Margin"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_constants/margin_top = 66
+
+[node name="DarknessBanner" type="PanelContainer" parent="HUDLayer/HudRoot/Margin/DarknessAnchor"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_darkness")
+
+[node name="HBox" type="HBoxContainer" parent="HUDLayer/HudRoot/Margin/DarknessAnchor/DarknessBanner"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="IconBadge" type="PanelContainer" parent="HUDLayer/HudRoot/Margin/DarknessAnchor/DarknessBanner/HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_darkness_badge")
+
+[node name="IconLabel" type="Label" parent="HUDLayer/HudRoot/Margin/DarknessAnchor/DarknessBanner/HBox/IconBadge"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.05, 0.06, 0.08, 1)
+theme_override_font_sizes/font_size = 24
+text = "!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DarknessLabel" type="Label" parent="HUDLayer/HudRoot/Margin/DarknessAnchor/DarknessBanner/HBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.95, 0.78, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 0.96)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 20
+text = "Zu dunkel! Bitte Licht einschalten oder Kamera-Abdeckung entfernen."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="TutorialAnchor" type="MarginContainer" parent="HUDLayer/HudRoot/Margin"]
 visible = false
@@ -642,3 +744,113 @@ layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
 text = "HAUPTMENÜ"
+
+[node name="PauseOverlayLayer" type="CanvasLayer" parent="."]
+process_mode = 3
+layer = 25
+
+[node name="PauseRoot" type="Control" parent="PauseOverlayLayer"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="PauseOverlayLayer/PauseRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.04, 0.06, 0.1, 0.72)
+
+[node name="Margin" type="MarginContainer" parent="PauseOverlayLayer/PauseRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="CenterBox" type="CenterContainer" parent="PauseOverlayLayer/PauseRoot/Margin"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Card" type="PanelContainer" parent="PauseOverlayLayer/PauseRoot/Margin/CenterBox"]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tut_card")
+
+[node name="BgDecor" type="Control" parent="PauseOverlayLayer/PauseRoot/Margin/CenterBox/Card"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("9_decor")
+decor_mode = 1
+accent_color = Color(1, 0.85, 0.16, 1)
+secondary_color = Color(0.24, 0.76, 0.96, 1)
+
+[node name="RootVBox" type="VBoxContainer" parent="PauseOverlayLayer/PauseRoot/Margin/CenterBox/Card"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="HeaderBanner" type="PanelContainer" parent="PauseOverlayLayer/PauseRoot/Margin/CenterBox/Card/RootVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_pause_header")
+
+[node name="HeaderDecor" type="Control" parent="PauseOverlayLayer/PauseRoot/Margin/CenterBox/Card/RootVBox/HeaderBanner"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("9_decor")
+decor_mode = 0
+accent_color = Color(1, 0.85, 0.16, 1)
+
+[node name="HeaderMargin" type="MarginContainer" parent="PauseOverlayLayer/PauseRoot/Margin/CenterBox/Card/RootVBox/HeaderBanner"]
+layout_mode = 2
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_bottom = 20
+
+[node name="TitleLabel" type="Label" parent="PauseOverlayLayer/PauseRoot/Margin/CenterBox/Card/RootVBox/HeaderBanner/HeaderMargin"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.18, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 48
+text = "PAUSIERT"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="BodyMargin" type="MarginContainer" parent="PauseOverlayLayer/PauseRoot/Margin/CenterBox/Card/RootVBox"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 28
+
+[node name="VBox" type="VBoxContainer" parent="PauseOverlayLayer/PauseRoot/Margin/CenterBox/Card/RootVBox/BodyMargin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="ResumeButton" type="Button" parent="PauseOverlayLayer/PauseRoot/Margin/CenterBox/Card/RootVBox/BodyMargin/VBox"]
+custom_minimum_size = Vector2(340, 62)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "FORTSETZEN"
+
+[node name="QuitButton" type="Button" parent="PauseOverlayLayer/PauseRoot/Margin/CenterBox/Card/RootVBox/BodyMargin/VBox"]
+custom_minimum_size = Vector2(340, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "ZUM HAUPTMENÜ"

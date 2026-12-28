@@ -23,32 +23,32 @@ const SORT_ACCURACY := "accuracy"
 
 const DEFAULT_HIGH_SCORES_BY_DIFF: Dictionary = {
 	"easy": [
-		{"name": "SONNEN-JÄGER", "score": 750, "hits": 7, "accuracy": 88},
-		{"name": "GARTEN-PROFI", "score": 600, "hits": 6, "accuracy": 75},
-		{"name": "SUMM-FAN", "score": 450, "hits": 5, "accuracy": 71},
-		{"name": "KLATSCH-KING", "score": 300, "hits": 3, "accuracy": 60},
-		{"name": "ANFÄNGER", "score": 150, "hits": 2, "accuracy": 50},
+		{"name": "SONNEN-JÄGER", "score": 750, "hits": 7, "accuracy": 54},
+		{"name": "GARTEN-PROFI", "score": 600, "hits": 6, "accuracy": 47},
+		{"name": "SUMM-FAN", "score": 450, "hits": 5, "accuracy": 40},
+		{"name": "KLATSCH-KING", "score": 300, "hits": 3, "accuracy": 33},
+		{"name": "ANFÄNGER", "score": 150, "hits": 2, "accuracy": 26},
 	],
 	"normal": [
-		{"name": "FLIEGEN-MAX", "score": 900, "hits": 9, "accuracy": 82},
-		{"name": "SUMM-PROFI", "score": 700, "hits": 7, "accuracy": 78},
-		{"name": "BLITZ-JÄGER", "score": 500, "hits": 5, "accuracy": 63},
-		{"name": "KÄFER-FAN", "score": 350, "hits": 4, "accuracy": 57},
-		{"name": "MÜCKEN-SCHRECK", "score": 200, "hits": 2, "accuracy": 40},
+		{"name": "FLIEGEN-MAX", "score": 900, "hits": 9, "accuracy": 52},
+		{"name": "SUMM-PROFI", "score": 700, "hits": 7, "accuracy": 45},
+		{"name": "BLITZ-JÄGER", "score": 500, "hits": 5, "accuracy": 38},
+		{"name": "KÄFER-FAN", "score": 350, "hits": 4, "accuracy": 32},
+		{"name": "MÜCKEN-SCHRECK", "score": 200, "hits": 2, "accuracy": 25},
 	],
 	"hard": [
-		{"name": "MEGA-JÄGER", "score": 1400, "hits": 10, "accuracy": 83},
-		{"name": "TURBO-ASS", "score": 1100, "hits": 8, "accuracy": 73},
-		{"name": "GOLD-FÄNGER", "score": 850, "hits": 6, "accuracy": 67},
-		{"name": "PANZER-KNACKER", "score": 600, "hits": 5, "accuracy": 56},
-		{"name": "PROFI-SCHÜTZE", "score": 400, "hits": 3, "accuracy": 50},
+		{"name": "MEGA-JÄGER", "score": 1400, "hits": 10, "accuracy": 50},
+		{"name": "TURBO-ASS", "score": 1100, "hits": 8, "accuracy": 43},
+		{"name": "GOLD-FÄNGER", "score": 850, "hits": 6, "accuracy": 37},
+		{"name": "PANZER-KNACKER", "score": 600, "hits": 5, "accuracy": 31},
+		{"name": "PROFI-SCHÜTZE", "score": 400, "hits": 3, "accuracy": 25},
 	],
 	"time_attack": [
-		{"name": "BLITZ-SWAT", "time": 22.5, "hits": 15, "accuracy": 94},
-		{"name": "TURBO-KLATSCH", "time": 28.0, "hits": 15, "accuracy": 83},
-		{"name": "ZACK-JÄGER", "time": 34.2, "hits": 15, "accuracy": 75},
-		{"name": "SUMM-FLITZER", "time": 41.0, "hits": 15, "accuracy": 68},
-		{"name": "JAGD-SPRINT", "time": 50.5, "hits": 15, "accuracy": 60},
+		{"name": "BLITZ-SWAT", "time": 22.5, "hits": 15, "accuracy": 55},
+		{"name": "TURBO-KLATSCH", "time": 28.0, "hits": 15, "accuracy": 48},
+		{"name": "ZACK-JÄGER", "time": 34.2, "hits": 15, "accuracy": 41},
+		{"name": "SUMM-FLITZER", "time": 41.0, "hits": 15, "accuracy": 34},
+		{"name": "JAGD-SPRINT", "time": 50.5, "hits": 15, "accuracy": 27},
 	],
 }
 
@@ -255,6 +255,16 @@ const TRANSLATIONS: Dictionary = {
 		"tut_locked_callout": "ZIEL ERFASST!",
 		"tut_done_title": "TUTORIAL ABGESCHLOSSEN!",
 		"tut_done_body": "Stark gemacht, Mücken-Jäger!\nDu beherrschst Zielen, Schießen und Spezial-Mücken.\nBereit für eine echte Jagd?",
+		"kb_title": "SPIELERNAME",
+		"kb_space": "LEERTASTE",
+		"kb_clear": "LEEREN",
+		"kb_done": "FERTIG",
+		"kb_cancel": "ABBRECHEN",
+		"ar_too_dark_notice": "Zu dunkel! Bitte Licht einschalten oder Kamera-Abdeckung entfernen.",
+		"pause_btn": "PAUSE",
+		"pause_title": "PAUSIERT",
+		"pause_resume": "FORTSETZEN",
+		"pause_quit": "ZUM HAUPTMENÜ",
 	},
 	"en": {
 		"game_title": "MOSQUITO HUNTER AR",
@@ -375,6 +385,16 @@ const TRANSLATIONS: Dictionary = {
 		"tut_locked_callout": "TARGET LOCKED!",
 		"tut_done_title": "TUTORIAL COMPLETE!",
 		"tut_done_body": "Awesome job, Mosquito Hunter!\nYou mastered aiming, shooting, and special mosquitos.\nReady for a real hunt?",
+		"kb_title": "PLAYER NAME",
+		"kb_space": "SPACE",
+		"kb_clear": "CLEAR",
+		"kb_done": "OK",
+		"kb_cancel": "CANCEL",
+		"ar_too_dark_notice": "Too dark! Please turn on lights or remove camera cover.",
+		"pause_btn": "PAUSE",
+		"pause_title": "PAUSE",
+		"pause_resume": "RESUME",
+		"pause_quit": "MAIN MENU",
 	},
 }
 
@@ -592,6 +612,14 @@ func _finite_float(val: Variant, fallback: float) -> float:
 	return fallback
 
 
+func _default_accuracy_for_sample(diff: String, entry_name: String) -> int:
+	var def_list: Array = DEFAULT_HIGH_SCORES_BY_DIFF.get(diff, [])
+	for entry in def_list:
+		if entry is Dictionary and str(entry.get("name", "")) == entry_name:
+			return clampi(int(entry.get("accuracy", 0)), 0, 100)
+	return 0
+
+
 func _sanitize_score_list(raw_entries: Variant, diff: String) -> Array:
 	var loaded: Array = []
 	var is_ta := is_time_attack(diff)
@@ -604,6 +632,8 @@ func _sanitize_score_list(raw_entries: Variant, diff: String) -> Array:
 				if entry_name.length() > 16:
 					entry_name = entry_name.substr(0, 16)
 				var entry_acc := clampi(_finite_int(item.get("accuracy"), 0), 0, 100)
+				if entry_acc == 0:
+					entry_acc = _default_accuracy_for_sample(diff, entry_name)
 				if is_ta:
 					var entry_time := _finite_float(item.get("time"), -1.0)
 					if entry_time > 0.0 and entry_time < 9999.0:

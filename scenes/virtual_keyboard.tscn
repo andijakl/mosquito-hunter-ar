@@ -1,0 +1,161 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/virtual_keyboard.gd" id="1_vkb"]
+[ext_resource type="Script" path="res://scripts/comic_panel_decor.gd" id="2_decor"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kb_card"]
+bg_color = Color(0.08, 0.13, 0.18, 0.98)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.04, 0.05, 0.07, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0.02, 0.03, 0.05, 0.94)
+shadow_size = 0
+shadow_offset = Vector2(7, 8)
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kb_header"]
+bg_color = Color(0.09, 0.24, 0.33, 1)
+border_width_bottom = 4
+border_color = Color(0.04, 0.05, 0.07, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+
+[node name="VirtualKeyboard" type="CanvasLayer"]
+layer = 30
+visible = false
+script = ExtResource("1_vkb")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.05, 0.09, 0.78)
+
+[node name="Margin" type="MarginContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
+
+[node name="CenterBox" type="CenterContainer" parent="Root/Margin"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Card" type="PanelContainer" parent="Root/Margin/CenterBox"]
+custom_minimum_size = Vector2(780, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_kb_card")
+
+[node name="BgDecor" type="Control" parent="Root/Margin/CenterBox/Card"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("2_decor")
+decor_mode = 1
+accent_color = Color(1, 0.82, 0.14, 1)
+secondary_color = Color(0.24, 0.78, 0.88, 1)
+
+[node name="RootVBox" type="VBoxContainer" parent="Root/Margin/CenterBox/Card"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="HeaderBanner" type="PanelContainer" parent="Root/Margin/CenterBox/Card/RootVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_kb_header")
+
+[node name="HeaderDecor" type="Control" parent="Root/Margin/CenterBox/Card/RootVBox/HeaderBanner"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("2_decor")
+decor_mode = 0
+accent_color = Color(1, 0.82, 0.14, 1)
+
+[node name="HeaderMargin" type="MarginContainer" parent="Root/Margin/CenterBox/Card/RootVBox/HeaderBanner"]
+layout_mode = 2
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 12
+
+[node name="TitleLabel" type="Label" parent="Root/Margin/CenterBox/Card/RootVBox/HeaderBanner/HeaderMargin"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.14, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 42
+text = "SPIELERNAME"
+horizontal_alignment = 1
+
+[node name="BodyMargin" type="MarginContainer" parent="Root/Margin/CenterBox/Card/RootVBox"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="Root/Margin/CenterBox/Card/RootVBox/BodyMargin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="PreviewPanel" type="PanelContainer" parent="Root/Margin/CenterBox/Card/RootVBox/BodyMargin/VBox"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+
+[node name="PreviewHBox" type="HBoxContainer" parent="Root/Margin/CenterBox/Card/RootVBox/BodyMargin/VBox/PreviewPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="PreviewLabel" type="Label" parent="Root/Margin/CenterBox/Card/RootVBox/BodyMargin/VBox/PreviewPanel/PreviewHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.98, 0.99, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 28
+text = "DU_"
+vertical_alignment = 1
+
+[node name="CountLabel" type="Label" parent="Root/Margin/CenterBox/Card/RootVBox/BodyMargin/VBox/PreviewPanel/PreviewHBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.76, 0.86, 0.95)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 22
+text = "0 / 16"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="RowsVBox" type="VBoxContainer" parent="Root/Margin/CenterBox/Card/RootVBox/BodyMargin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8

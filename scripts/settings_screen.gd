@@ -7,7 +7,7 @@ extends Control
 @onready var body_margin: MarginContainer = $UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin
 @onready var body_vbox: VBoxContainer = $UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox
 @onready var name_label: Label = $UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/PlayerNameRow/HBox/Label
-@onready var name_input: LineEdit = $UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/PlayerNameRow/HBox/NameInput
+@onready var name_button: Button = $UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/PlayerNameRow/HBox/NameButton
 @onready var lang_label: Label = $UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/LanguageRow/HBox/Label
 @onready var de_button: Button = $UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/LanguageRow/HBox/DeButton
 @onready var en_button: Button = $UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/LanguageRow/HBox/EnButton
@@ -20,18 +20,18 @@ extends Control
 @onready var music_label: Label = $UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/MusicRow/HBox/Label
 @onready var music_toggle: Button = $UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/MusicRow/HBox/ToggleButton
 @onready var back_button: Button = $UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/ButtonRow/BackButton
+@onready var virtual_keyboard: VirtualKeyboardOverlay = $VirtualKeyboard
 
 
 func _ready() -> void:
 	PillowfortGamepad.clear_controls()
 	ui_margin.theme = GameState.get_comic_theme()
-	_style_name_input()
+	_style_name_button()
 	_apply_responsive_layout()
 	_refresh_ui()
 
-	name_input.text_changed.connect(_on_name_changed)
-	name_input.text_submitted.connect(_on_name_submitted)
-	name_input.focus_exited.connect(_on_name_focus_exited)
+	name_button.pressed.connect(_on_name_button_pressed)
+	virtual_keyboard.confirmed.connect(_on_keyboard_confirmed)
 	de_button.pressed.connect(_on_de_pressed)
 	en_button.pressed.connect(_on_en_pressed)
 	ar_toggle.pressed.connect(_on_ar_toggled)
@@ -44,25 +44,35 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_on_viewport_resized)
 
 
-func _style_name_input() -> void:
+func _style_name_button() -> void:
 	var normal_sb := StyleBoxFlat.new()
 	normal_sb.bg_color = Color(0.06, 0.10, 0.14, 0.98)
-	normal_sb.border_color = Color(0.04, 0.05, 0.07, 1.0)
+	normal_sb.border_color = Color(0.24, 0.78, 0.88, 0.88)
 	normal_sb.set_border_width_all(3)
 	normal_sb.set_corner_radius_all(10)
+	normal_sb.shadow_color = Color(0.02, 0.03, 0.05, 0.90)
+	normal_sb.shadow_size = 0
+	normal_sb.shadow_offset = Vector2(2, 3)
 	normal_sb.content_margin_left = 14
 	normal_sb.content_margin_right = 14
 	normal_sb.content_margin_top = 8
 	normal_sb.content_margin_bottom = 8
 
-	var focus_sb := normal_sb.duplicate() as StyleBoxFlat
-	focus_sb.border_color = Color(1.0, 0.85, 0.16, 1.0)
+	var hover_sb := normal_sb.duplicate() as StyleBoxFlat
+	hover_sb.bg_color = Color(0.09, 0.15, 0.21, 0.99)
+	hover_sb.border_color = Color(1.0, 0.85, 0.16, 1.0)
 
-	name_input.add_theme_stylebox_override("normal", normal_sb)
-	name_input.add_theme_stylebox_override("focus", focus_sb)
-	name_input.add_theme_color_override("font_color", Color(0.98, 0.99, 1.0, 1.0))
-	name_input.add_theme_color_override("font_placeholder_color", Color(0.56, 0.66, 0.74, 0.85))
-	name_input.add_theme_color_override("caret_color", Color(1.0, 0.86, 0.22, 1.0))
+	var pressed_sb := hover_sb.duplicate() as StyleBoxFlat
+	pressed_sb.shadow_offset = Vector2(1, 1)
+	pressed_sb.content_margin_top = 10
+	pressed_sb.content_margin_bottom = 6
+
+	name_button.add_theme_stylebox_override("normal", normal_sb)
+	name_button.add_theme_stylebox_override("hover", hover_sb)
+	name_button.add_theme_stylebox_override("focus", hover_sb)
+	name_button.add_theme_stylebox_override("pressed", pressed_sb)
+	name_button.add_theme_color_override("font_outline_color", Color(0.04, 0.05, 0.07, 0.95))
+	name_button.add_theme_constant_override("outline_size", 2)
 
 
 func _on_viewport_resized() -> void:
@@ -109,9 +119,9 @@ func _apply_responsive_layout() -> void:
 			lbl.add_theme_font_size_override("font_size", 42)
 			lbl.add_theme_constant_override("outline_size", 5)
 
-		name_input.add_theme_font_override("font", body_font)
-		name_input.add_theme_font_size_override("font_size", 38)
-		name_input.custom_minimum_size = Vector2(400, 102)
+		name_button.add_theme_font_override("font", body_font)
+		name_button.add_theme_font_size_override("font_size", 38)
+		name_button.custom_minimum_size = Vector2(400, 102)
 
 		for b in all_toggles:
 			b.add_theme_font_size_override("font_size", 42)
@@ -152,9 +162,9 @@ func _apply_responsive_layout() -> void:
 			lbl.add_theme_font_size_override("font_size", 28)
 			lbl.add_theme_constant_override("outline_size", 3)
 
-		name_input.add_theme_font_override("font", body_font)
-		name_input.add_theme_font_size_override("font_size", 26)
-		name_input.custom_minimum_size = Vector2(280, 58)
+		name_button.add_theme_font_override("font", body_font)
+		name_button.add_theme_font_size_override("font_size", 26)
+		name_button.custom_minimum_size = Vector2(280, 58)
 
 		for b in all_toggles:
 			b.add_theme_font_size_override("font_size", 28)
@@ -195,9 +205,9 @@ func _apply_responsive_layout() -> void:
 			lbl.add_theme_font_size_override("font_size", 23)
 			lbl.add_theme_constant_override("outline_size", 3)
 
-		name_input.add_theme_font_override("font", body_font)
-		name_input.add_theme_font_size_override("font_size", 20)
-		name_input.custom_minimum_size = Vector2(260, 44)
+		name_button.add_theme_font_override("font", body_font)
+		name_button.add_theme_font_size_override("font_size", 20)
+		name_button.custom_minimum_size = Vector2(260, 44)
 
 		for b in all_toggles:
 			b.add_theme_font_size_override("font_size", 22)
@@ -216,9 +226,19 @@ func _apply_responsive_layout() -> void:
 func _refresh_ui() -> void:
 	heading_label.text = GameState.tr_text("settings_title")
 	name_label.text = GameState.tr_text("setting_player_name")
-	name_input.placeholder_text = GameState.tr_text("player_name_placeholder")
-	if not name_input.has_focus() and name_input.text != GameState.player_name:
-		name_input.text = GameState.player_name
+	var has_custom_name := not GameState.player_name.strip_edges().is_empty()
+	if has_custom_name:
+		name_button.text = GameState.player_name
+		var active_col := Color(0.98, 0.99, 1.0, 1.0)
+		name_button.add_theme_color_override("font_color", active_col)
+		name_button.add_theme_color_override("font_hover_color", Color(1.0, 0.94, 0.56, 1.0))
+		name_button.add_theme_color_override("font_pressed_color", Color(1.0, 0.88, 0.24, 1.0))
+	else:
+		name_button.text = GameState.tr_text("player_name_placeholder")
+		var muted_col := Color(0.58, 0.68, 0.76, 0.90)
+		name_button.add_theme_color_override("font_color", muted_col)
+		name_button.add_theme_color_override("font_hover_color", Color(0.86, 0.92, 0.98, 1.0))
+		name_button.add_theme_color_override("font_pressed_color", Color(1.0, 0.88, 0.24, 1.0))
 	lang_label.text = GameState.tr_text("setting_language")
 	ar_label.text = GameState.tr_text("setting_ar_mode")
 	depth_label.text = GameState.tr_text("setting_depth_display")
@@ -266,17 +286,14 @@ func _style_toggle(btn: Button, is_on: bool) -> void:
 		)
 
 
-func _on_name_changed(new_text: String) -> void:
+func _on_name_button_pressed() -> void:
+	AudioManager.play_sfx("tick", -4.0, 0.05)
+	virtual_keyboard.open(GameState.player_name)
+
+
+func _on_keyboard_confirmed(new_text: String) -> void:
 	GameState.set_player_name(new_text)
-
-
-func _on_name_submitted(new_text: String) -> void:
-	GameState.set_player_name(new_text)
-	name_input.release_focus()
-
-
-func _on_name_focus_exited() -> void:
-	GameState.set_player_name(name_input.text)
+	_refresh_ui()
 
 
 func _on_de_pressed() -> void:
@@ -311,7 +328,6 @@ func _on_music_toggled() -> void:
 
 
 func _on_back_pressed() -> void:
-	GameState.set_player_name(name_input.text)
 	AudioManager.play_sfx("tick", -4.0, 0.05)
 	var target := GameState.settings_return_scene
 	if target.is_empty() or not ResourceLoader.exists(target):
@@ -320,10 +336,8 @@ func _on_back_pressed() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if virtual_keyboard != null and virtual_keyboard.is_open():
+		return
 	if event.is_action_pressed("ui_cancel"):
-		if name_input.has_focus():
-			name_input.release_focus()
-			get_viewport().set_input_as_handled()
-			return
 		get_viewport().set_input_as_handled()
 		_on_back_pressed()

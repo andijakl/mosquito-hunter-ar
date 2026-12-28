@@ -7,7 +7,7 @@ What they fix: slow camera movement was lost in the motion estimation; mosquitos
 Replace the function `_on_camera_motion_delta` with:
 ```gdscript
 func _on_camera_motion_delta(dyaw: float, dpitch: float) -> void:
-	if _round_finished:
+	if _round_finished or _is_paused:
 		return
 	# The feed covers the screen and is cropped if the aspect ratios differ. Compensate for the
 	# enlargement, so that mosquitos stay attached to the visible camera image.

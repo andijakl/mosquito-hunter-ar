@@ -4,7 +4,8 @@
   python3 local/fixes.py           only check, changes nothing
   python3 local/fixes.py --apply   restore missing fixes (backup in local/backup)
 
-The fixes are read from pillowfort-prompt.md (motion, camera) and pillowfort-prompt-depth.md (depth),
+The fixes are read from pillowfort-prompt.md (motion, camera), pillowfort-prompt-depth.md (depth), and
+pillowfort-prompt-ui.md (user interface),
 so these files are the only place to maintain them.
 """
 import re
@@ -15,8 +16,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PROMPT = (ROOT / "pillowfort-prompt.md").read_text(encoding="utf-8")
 DEPTH_PROMPT = (ROOT / "pillowfort-prompt-depth.md").read_text(encoding="utf-8")
+UI_PROMPT = (ROOT / "pillowfort-prompt-ui.md").read_text(encoding="utf-8")
+UI_ARENA, UI_TITLE = UI_PROMPT.split("\n## 2. ")
 CAMERA = ROOT / "scripts/camera_feed_controller.gd"
 ARENA = ROOT / "scripts/game_arena.gd"
+TITLE = ROOT / "scripts/title_screen.gd"
 CODE = r"```gdscript\n(.*?)\n```"
 FUNC = r"(?m)^(?:static )?func "
 
@@ -106,7 +110,12 @@ def main():
     code = re.sub(r"\n{4,}", "\n\n\n", code).rstrip("\n") + "\n"
     results[CAMERA] = code
     print(ARENA.relative_to(ROOT))
-    results[ARENA] = handle_functions(ARENA.read_text(encoding="utf-8"), block("Replace the function `_on_camera_motion_delta`"), report)
+    code = handle_functions(ARENA.read_text(encoding="utf-8"), block("Replace the function `_on_camera_motion_delta`"), report)
+    code = handle_edits(code, UI_ARENA, 2, "ui ", report)
+    results[ARENA] = handle_functions(code, re.search(r"Add this function.*?" + CODE, UI_ARENA, re.S).group(1), report)
+
+    print(TITLE.relative_to(ROOT))
+    results[TITLE] = handle_edits(TITLE.read_text(encoding="utf-8"), UI_TITLE, 1, "ui ", report)
 
     print("export_presets.cfg")
     preset = ROOT / "export_presets.cfg"

@@ -15,6 +15,7 @@ signal motion_delta(dyaw: float, dpitch: float)
 signal depth_map_updated(depth_map: PackedFloat32Array, cols: int, rows: int)
 signal vertical_edges_updated(spots: Array)
 signal depth_keyframe_captured(keyframe_count: int, baseline_progress: float, has_depth: bool)
+signal camera_darkness_changed(is_dark: bool, mean_luma: float)
 
 const MAX_FEED_DIM := 384
 const FLOW_W := 64
@@ -37,6 +38,16 @@ var fov_y_rad: float = deg_to_rad(48.0)
 var is_camera_active: bool = false
 var is_requesting: bool = false
 var has_live_frame: bool = false
+
+const DARK_LUMA_ENTER_THRESHOLD := 14.0
+const DARK_LUMA_EXIT_THRESHOLD := 20.0
+const DARK_ENTER_FRAMES := 6
+const DARK_EXIT_FRAMES := 4
+
+var current_mean_luma: float = 255.0
+var is_camera_too_dark: bool = false
+var _dark_frame_streak: int = 0
+var _bright_frame_streak: int = 0
 
 var _video_el: JavaScriptObject
 var _canvas_el: JavaScriptObject
@@ -211,6 +222,7 @@ func stop_camera() -> void:
 	_pending_dyaw = 0.0
 	_pending_dpitch = 0.0
 	_reset_depth_state()
+	_reset_brightness_state()
 	_cleanup_stream_only()
 	camera_status_changed.emit(false, "ZIMMER-MODUS")
 
@@ -263,6 +275,7 @@ func _fail_camera(german_message: String) -> void:
 	_pending_dyaw = 0.0
 	_pending_dpitch = 0.0
 	_reset_depth_state()
+	_reset_brightness_state()
 	_cleanup_stream_only()
 	camera_status_changed.emit(false, "ZIMMER-MODUS")
 	camera_error.emit(german_message)
@@ -329,6 +342,7 @@ func _on_camera_stream_ok(args: Array) -> void:
 	_pending_dyaw = 0.0
 	_pending_dpitch = 0.0
 	_reset_depth_state()
+	_reset_brightness_state()
 	has_live_frame = false
 	is_camera_active = true
 	GameState.prefer_ar_camera = true
@@ -456,6 +470,7 @@ func _process_optical_flow(img: Image) -> void:
 	var cur_luma: PackedByteArray = small.get_data()
 	if cur_luma.size() != FLOW_W * FLOW_H:
 		return
+	update_brightness_from_luma(cur_luma)
 
 	if _ref_luma.size() == cur_luma.size():
 		# Measure against a reference frame instead of the previous frame. Otherwise, every shift of
@@ -474,6 +489,48 @@ func _process_optical_flow(img: Image) -> void:
 
 	_ref_luma = cur_luma
 	_ref_shift = Vector2.ZERO
+
+
+func _reset_brightness_state() -> void:
+	var was_dark := is_camera_too_dark
+	current_mean_luma = 255.0
+	is_camera_too_dark = false
+	_dark_frame_streak = 0
+	_bright_frame_streak = 0
+	if was_dark:
+		camera_darkness_changed.emit(false, current_mean_luma)
+
+
+func update_brightness_from_luma(luma: PackedByteArray) -> void:
+	var total_px := luma.size()
+	if total_px <= 0:
+		return
+	var sum_luma := 0
+	var sample_count := 0
+	for i in range(0, total_px, 4):
+		sum_luma += luma[i]
+		sample_count += 1
+	if sample_count <= 0:
+		return
+	current_mean_luma = float(sum_luma) / float(sample_count)
+	if not is_camera_too_dark:
+		if current_mean_luma < DARK_LUMA_ENTER_THRESHOLD:
+			_dark_frame_streak += 1
+			_bright_frame_streak = 0
+			if _dark_frame_streak >= DARK_ENTER_FRAMES:
+				is_camera_too_dark = true
+				camera_darkness_changed.emit(true, current_mean_luma)
+		else:
+			_dark_frame_streak = 0
+	else:
+		if current_mean_luma >= DARK_LUMA_EXIT_THRESHOLD:
+			_bright_frame_streak += 1
+			_dark_frame_streak = 0
+			if _bright_frame_streak >= DARK_EXIT_FRAMES:
+				is_camera_too_dark = false
+				camera_darkness_changed.emit(false, current_mean_luma)
+		else:
+			_bright_frame_streak = 0
 
 
 ## Estimates the global image displacement (dx, dy) in pixels between two L8 grayscale frames.
@@ -865,6 +922,23 @@ func process_depth_frame_from_luma(cur_luma: PackedByteArray, cam_yaw_rad: float
 	_vertical_edges_dirty = true
 
 
+func _find_best_depth_keyframe(cur_shift_x: float, cur_shift_y: float) -> Dictionary:
+	var best_kf: Dictionary = {}
+	var best_score := 1e18
+	for kf in _depth_keyframes:
+		var dx := absf(cur_shift_x - float(kf["shift_x"]))
+		var dy := absf(cur_shift_y - float(kf["shift_y"]))
+		if dx < DEPTH_MIN_BASELINE_PX or dx > DEPTH_MAX_BASELINE_PX:
+			continue
+		if dy > DEPTH_MAX_VERTICAL_DRIFT_PX:
+			continue
+		var score := absf(dx - DEPTH_IDEAL_BASELINE_PX) + dy * 0.6
+		if score < best_score:
+			best_score = score
+			best_kf = kf
+	return best_kf
+
+
 ## Moves the depth map by whole cells, so that each value stays at the same place in the room.
 func _scroll_depth_map(cur_shift: Vector2) -> void:
 	var cell := Vector2(float(FLOW_W) / DEPTH_GRID_COLS, float(FLOW_H) / DEPTH_GRID_ROWS)
@@ -885,23 +959,6 @@ func _scroll_depth_map(cur_shift: Vector2) -> void:
 			else:
 				_depth_map[idx] = old_map[from_y * DEPTH_GRID_COLS + from_x]
 				_depth_confidence[idx] = old_conf[from_y * DEPTH_GRID_COLS + from_x]
-
-
-func _find_best_depth_keyframe(cur_shift_x: float, cur_shift_y: float) -> Dictionary:
-	var best_kf: Dictionary = {}
-	var best_score := 1e18
-	for kf in _depth_keyframes:
-		var dx := absf(cur_shift_x - float(kf["shift_x"]))
-		var dy := absf(cur_shift_y - float(kf["shift_y"]))
-		if dx < DEPTH_MIN_BASELINE_PX or dx > DEPTH_MAX_BASELINE_PX:
-			continue
-		if dy > DEPTH_MAX_VERTICAL_DRIFT_PX:
-			continue
-		var score := absf(dx - DEPTH_IDEAL_BASELINE_PX) + dy * 0.6
-		if score < best_score:
-			best_score = score
-			best_kf = kf
-	return best_kf
 
 
 ## Measures how far each block moved since the keyframe and derives its relative depth.

@@ -59,6 +59,7 @@ func _ready() -> void:
 	guide_button.pressed.connect(_on_guide_pressed)
 	settings_button.pressed.connect(_on_settings_pressed)
 	settings_top_btn.pressed.connect(_on_settings_pressed)
+	top_bar.move_to_front() # Otherwise, the scroll area covers the button and catches all taps
 	easy_btn.pressed.connect(_on_diff_selected.bind(GameState.DIFF_EASY))
 	normal_btn.pressed.connect(_on_diff_selected.bind(GameState.DIFF_NORMAL))
 	hard_btn.pressed.connect(_on_diff_selected.bind(GameState.DIFF_HARD))

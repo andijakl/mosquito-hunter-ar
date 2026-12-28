@@ -62,6 +62,10 @@ const BASE_HUNT_MOSQUITOS := 5
 @onready var hint_anchor: MarginContainer = $HUDLayer/HudRoot/Margin/HintAnchor
 @onready var hint_banner: PanelContainer = $HUDLayer/HudRoot/Margin/HintAnchor/HintBanner
 @onready var hint_label: Label = $HUDLayer/HudRoot/Margin/HintAnchor/HintBanner/HintLabel
+@onready var darkness_anchor: MarginContainer = $HUDLayer/HudRoot/Margin/DarknessAnchor
+@onready var darkness_banner: PanelContainer = $HUDLayer/HudRoot/Margin/DarknessAnchor/DarknessBanner
+@onready var darkness_icon_label: Label = $HUDLayer/HudRoot/Margin/DarknessAnchor/DarknessBanner/HBox/IconBadge/IconLabel
+@onready var darkness_label: Label = $HUDLayer/HudRoot/Margin/DarknessAnchor/DarknessBanner/HBox/DarknessLabel
 @onready var tutorial_anchor: MarginContainer = $HUDLayer/HudRoot/Margin/TutorialAnchor
 @onready var tutorial_banner: PanelContainer = $HUDLayer/HudRoot/Margin/TutorialAnchor/TutorialBanner
 @onready var tut_step_title: Label = $HUDLayer/HudRoot/Margin/TutorialAnchor/TutorialBanner/VBox/StepTitle
@@ -77,6 +81,12 @@ const BASE_HUNT_MOSQUITOS := 5
 @onready var tut_popup_btn_grid: GridContainer = $TutorialOverlayLayer/PopupRoot/Margin/CenterBox/Card/RootVBox/BodyMargin/VBox/ButtonGrid
 @onready var tut_start_hunt_btn: Button = $TutorialOverlayLayer/PopupRoot/Margin/CenterBox/Card/RootVBox/BodyMargin/VBox/ButtonGrid/StartHuntButton
 @onready var tut_main_menu_btn: Button = $TutorialOverlayLayer/PopupRoot/Margin/CenterBox/Card/RootVBox/BodyMargin/VBox/ButtonGrid/MainMenuButton
+@onready var pause_btn: Button = $HUDLayer/HudRoot/Margin/PauseButton
+@onready var pause_overlay_root: Control = $PauseOverlayLayer/PauseRoot
+@onready var pause_card: PanelContainer = $PauseOverlayLayer/PauseRoot/Margin/CenterBox/Card
+@onready var pause_title_label: Label = $PauseOverlayLayer/PauseRoot/Margin/CenterBox/Card/RootVBox/HeaderBanner/HeaderMargin/TitleLabel
+@onready var pause_resume_btn: Button = $PauseOverlayLayer/PauseRoot/Margin/CenterBox/Card/RootVBox/BodyMargin/VBox/ResumeButton
+@onready var pause_quit_btn: Button = $PauseOverlayLayer/PauseRoot/Margin/CenterBox/Card/RootVBox/BodyMargin/VBox/QuitButton
 
 @export var paranoia_per_shot: float = 0.20
 @export var paranoia_decay_rate: float = 0.12
@@ -92,6 +102,7 @@ var _pill_style: StyleBoxFlat
 var _badge_style: StyleBoxFlat
 var _ar_scan_badge_style: StyleBoxFlat
 var _hint_style: StyleBoxFlat
+var _darkness_style: StyleBoxFlat
 var _tut_banner_style: StyleBoxFlat
 var _radar_left_style: StyleBoxFlat
 var _radar_right_style: StyleBoxFlat
@@ -122,6 +133,7 @@ var score: int = 0
 var hits: int = 0
 var shots_fired: int = 0
 var _round_finished: bool = false
+var _is_paused: bool = false
 var _last_whole_sec: int = 60
 var _hint_timer: float = 5.0
 var _diff_config: Dictionary = {}
@@ -156,11 +168,16 @@ var _flash_color: Color = Color(1.0, 1.0, 1.0, 0.0)
 
 
 func _ready() -> void:
+	if get_tree() != null and get_tree().paused:
+		get_tree().paused = false
+	_is_paused = false
 	PillowfortGamepad.clear_controls()
 	_configure_web_multitouch_canvas()
 	var comic_theme := GameState.get_comic_theme()
 	hud_root.theme = comic_theme
 	tutorial_popup_root.theme = comic_theme
+	pause_overlay_root.theme = comic_theme
+	pause_overlay_root.visible = false
 	_is_tutorial = GameState.is_tutorial_mode
 	_is_time_attack = false if _is_tutorial else GameState.is_time_attack()
 	_diff_config = GameState.get_difficulty_config(GameState.DIFF_EASY if _is_tutorial else GameState.difficulty)
@@ -276,13 +293,19 @@ func _ready() -> void:
 	camera_controller.camera_frame_updated.connect(_on_camera_frame_updated)
 	camera_controller.camera_error.connect(_on_camera_error)
 	camera_controller.motion_delta.connect(_on_camera_motion_delta)
+	camera_controller.camera_darkness_changed.connect(_on_camera_darkness_changed)
 
 	camera_btn.pressed.connect(_on_camera_btn_pressed)
 	mute_btn.pressed.connect(_on_mute_btn_pressed)
 	menu_btn.pressed.connect(_on_menu_btn_pressed)
+	pause_btn.pressed.connect(_on_pause_btn_pressed)
+	pause_resume_btn.pressed.connect(_on_pause_resume_pressed)
+	pause_quit_btn.pressed.connect(_on_pause_quit_pressed)
 	tut_start_hunt_btn.pressed.connect(_on_tut_start_hunt_pressed)
 	tut_main_menu_btn.pressed.connect(_on_menu_btn_pressed)
 	_update_mute_btn()
+	_refresh_pause_text()
+	pause_btn.visible = true
 	menu_btn.text = GameState.tr_text("tut_menu_btn")
 	GameState.apply_colored_button_style(
 		menu_btn,
@@ -298,6 +321,13 @@ func _ready() -> void:
 		Color(0.08, 0.31, 0.40, 1.0),
 		Color(1.0, 0.97, 0.88, 1.0)
 	)
+	GameState.apply_colored_button_style(
+		pause_quit_btn,
+		Color(0.76, 0.18, 0.20, 1.0),
+		Color(0.88, 0.25, 0.26, 1.0),
+		Color(0.58, 0.12, 0.14, 1.0),
+		Color(1.0, 0.97, 0.90, 1.0)
+	)
 
 	if GameState.prefer_ar_camera:
 		camera_controller.request_camera()
@@ -308,6 +338,11 @@ func _ready() -> void:
 	_update_hud()
 	_layout_center_and_cannon()
 	_update_panorama()
+
+
+func _exit_tree() -> void:
+	if get_tree() != null and get_tree().paused:
+		get_tree().paused = false
 
 
 func _get_time_attack_mosquito_types() -> Array[MosquitoEntity.MosquitoType]:
@@ -378,6 +413,11 @@ func _setup_hud_styles() -> void:
 	if base_hint is StyleBoxFlat:
 		_hint_style = base_hint.duplicate() as StyleBoxFlat
 		hint_banner.add_theme_stylebox_override("panel", _hint_style)
+
+	var base_dark := darkness_banner.get_theme_stylebox("panel")
+	if base_dark is StyleBoxFlat:
+		_darkness_style = base_dark.duplicate() as StyleBoxFlat
+		darkness_banner.add_theme_stylebox_override("panel", _darkness_style)
 
 	var base_tut := tutorial_banner.get_theme_stylebox("panel")
 	if base_tut is StyleBoxFlat:
@@ -475,9 +515,10 @@ func _apply_hud_styling(update_hint_text: bool = false) -> void:
 	var display_font := GameState.get_display_font()
 	var body_font := GameState.get_body_font()
 
-	for lbl in [timer_label, score_label, hits_label, paranoia_label, mode_badge_label, ar_scan_label, tut_step_title, tut_popup_title]:
+	for lbl in [timer_label, score_label, hits_label, paranoia_label, mode_badge_label, ar_scan_label, tut_step_title, tut_popup_title, pause_title_label]:
 		lbl.add_theme_font_override("font", display_font)
 	hint_label.add_theme_font_override("font", body_font)
+	_layout_darkness_banner()
 	tut_step_body.add_theme_font_override("font", body_font)
 	tut_popup_body.add_theme_font_override("font", body_font)
 	paranoia_label.text = GameState.tr_text("paranoia_label")
@@ -530,9 +571,11 @@ func _apply_hud_styling(update_hint_text: bool = false) -> void:
 		camera_btn.add_theme_font_size_override("font_size", 50)
 		mute_btn.add_theme_font_size_override("font_size", 50)
 		menu_btn.add_theme_font_size_override("font_size", 50)
+		pause_btn.add_theme_font_size_override("font_size", 50)
 		camera_btn.custom_minimum_size = Vector2(310, 132)
 		mute_btn.custom_minimum_size = Vector2(260, 132)
 		menu_btn.custom_minimum_size = Vector2(240, 132)
+		pause_btn.custom_minimum_size = Vector2(210, 132)
 
 		_set_style_metrics(_badge_style, 26.0, 16.0, 4, 20)
 		mode_badge_label.add_theme_font_size_override("font_size", 46)
@@ -562,6 +605,14 @@ func _apply_hud_styling(update_hint_text: bool = false) -> void:
 		tut_start_hunt_btn.custom_minimum_size = Vector2(440, 132)
 		tut_main_menu_btn.add_theme_font_size_override("font_size", 50)
 		tut_main_menu_btn.custom_minimum_size = Vector2(440, 124)
+
+		pause_card.custom_minimum_size = Vector2(clampf(vp.x - 100.0, 620.0, 1080.0), 0)
+		pause_title_label.add_theme_font_size_override("font_size", 82)
+		pause_title_label.add_theme_constant_override("outline_size", 11)
+		pause_resume_btn.add_theme_font_size_override("font_size", 56)
+		pause_resume_btn.custom_minimum_size = Vector2(460, 138)
+		pause_quit_btn.add_theme_font_size_override("font_size", 50)
+		pause_quit_btn.custom_minimum_size = Vector2(460, 128)
 
 		_set_style_metrics(_radar_left_style, 20.0, 14.0, 5, 24)
 		_set_style_metrics(_radar_right_style, 20.0, 14.0, 5, 24)
@@ -605,9 +656,11 @@ func _apply_hud_styling(update_hint_text: bool = false) -> void:
 		camera_btn.add_theme_font_size_override("font_size", 26)
 		mute_btn.add_theme_font_size_override("font_size", 26)
 		menu_btn.add_theme_font_size_override("font_size", 26)
+		pause_btn.add_theme_font_size_override("font_size", 26)
 		camera_btn.custom_minimum_size = Vector2(150, 76)
 		mute_btn.custom_minimum_size = Vector2(134, 76)
 		menu_btn.custom_minimum_size = Vector2(134, 76)
+		pause_btn.custom_minimum_size = Vector2(126, 76)
 
 		_set_style_metrics(_badge_style, 16.0, 8.0, 3, 12)
 		mode_badge_label.add_theme_font_size_override("font_size", 24)
@@ -637,6 +690,14 @@ func _apply_hud_styling(update_hint_text: bool = false) -> void:
 		tut_start_hunt_btn.custom_minimum_size = Vector2(260, 72)
 		tut_main_menu_btn.add_theme_font_size_override("font_size", 30)
 		tut_main_menu_btn.custom_minimum_size = Vector2(260, 72)
+
+		pause_card.custom_minimum_size = Vector2(clampf(vp.x - 160.0, 480.0, 620.0), 0)
+		pause_title_label.add_theme_font_size_override("font_size", 54)
+		pause_title_label.add_theme_constant_override("outline_size", 9)
+		pause_resume_btn.add_theme_font_size_override("font_size", 34)
+		pause_resume_btn.custom_minimum_size = Vector2(360, 78)
+		pause_quit_btn.add_theme_font_size_override("font_size", 30)
+		pause_quit_btn.custom_minimum_size = Vector2(360, 72)
 
 		_set_style_metrics(_radar_left_style, 14.0, 8.0, 3, 18)
 		_set_style_metrics(_radar_right_style, 14.0, 8.0, 3, 18)
@@ -680,9 +741,11 @@ func _apply_hud_styling(update_hint_text: bool = false) -> void:
 		camera_btn.add_theme_font_size_override("font_size", 19)
 		mute_btn.add_theme_font_size_override("font_size", 19)
 		menu_btn.add_theme_font_size_override("font_size", 19)
+		pause_btn.add_theme_font_size_override("font_size", 19)
 		camera_btn.custom_minimum_size = Vector2(104, 44)
 		mute_btn.custom_minimum_size = Vector2(96, 44)
 		menu_btn.custom_minimum_size = Vector2(96, 44)
+		pause_btn.custom_minimum_size = Vector2(104, 44)
 
 		_set_style_metrics(_badge_style, 12.0, 6.0, 2, 10)
 		mode_badge_label.add_theme_font_size_override("font_size", 18)
@@ -713,6 +776,14 @@ func _apply_hud_styling(update_hint_text: bool = false) -> void:
 		tut_main_menu_btn.add_theme_font_size_override("font_size", 24)
 		tut_main_menu_btn.custom_minimum_size = Vector2(240, 56)
 
+		pause_card.custom_minimum_size = Vector2(460, 0)
+		pause_title_label.add_theme_font_size_override("font_size", 48)
+		pause_title_label.add_theme_constant_override("outline_size", 8)
+		pause_resume_btn.add_theme_font_size_override("font_size", 28)
+		pause_resume_btn.custom_minimum_size = Vector2(340, 62)
+		pause_quit_btn.add_theme_font_size_override("font_size", 24)
+		pause_quit_btn.custom_minimum_size = Vector2(340, 56)
+
 		_set_style_metrics(_radar_left_style, 10.0, 6.0, 3, 16)
 		_set_style_metrics(_radar_right_style, 10.0, 6.0, 3, 16)
 		radar_left_label.add_theme_font_size_override("font_size", 24)
@@ -725,7 +796,7 @@ func _apply_hud_styling(update_hint_text: bool = false) -> void:
 
 
 func _process(delta: float) -> void:
-	if _round_finished:
+	if _round_finished or _is_paused:
 		return
 
 	_shoot_cooldown = maxf(0.0, _shoot_cooldown - delta)
@@ -1317,8 +1388,21 @@ func _is_touch_suppressing_mouse() -> bool:
 	return (Time.get_ticks_msec() * 0.001 - _last_touch_time) < 0.45
 
 
+func _is_point_over_hud_button(pos: Vector2) -> bool:
+	for btn in [pause_btn, camera_btn, mute_btn, menu_btn]:
+		if btn != null and btn.is_visible_in_tree():
+			if btn.get_global_rect().grow(6.0).has_point(pos):
+				return true
+	return false
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if _round_finished:
+	if _round_finished or _is_paused:
+		return
+
+	if event.is_action_pressed("ui_cancel"):
+		_open_pause_menu()
+		get_viewport().set_input_as_handled()
 		return
 
 	if event.is_action_pressed("shoot"):
@@ -1342,8 +1426,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		var now := Time.get_ticks_msec() * 0.001
 		_last_touch_time = now
 		if te.pressed:
+			if _is_point_over_hud_button(te.position):
+				return
 			_active_touches[te.index] = te.position
 		else:
+			if not _active_touches.has(te.index):
+				return
 			_active_touches.erase(te.index)
 
 		if camera_controller.is_camera_active:
@@ -1388,6 +1476,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if event is InputEventScreenDrag:
 		var de := event as InputEventScreenDrag
+		if not _active_touches.has(de.index) and _is_point_over_hud_button(de.position):
+			return
 		_last_touch_time = Time.get_ticks_msec() * 0.001
 		_active_touches[de.index] = de.position
 		if not camera_controller.is_camera_active:
@@ -1425,12 +1515,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
+			if _is_point_over_hud_button(mb.position):
+				return
 			_fire_cannon()
 			get_viewport().set_input_as_handled()
 
 
 func _fire_cannon() -> void:
-	if _round_finished or _shoot_cooldown > 0.0:
+	if _round_finished or _is_paused or _shoot_cooldown > 0.0:
 		return
 	_shoot_cooldown = 0.14
 	shots_fired += 1
@@ -1768,6 +1860,21 @@ func _on_camera_status_changed(active: bool, status_text: String) -> void:
 	else:
 		mode_badge_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.25, 1.0))
 		camera_btn.text = GameState.tr_text("camera_starting_btn") if camera_controller.is_requesting else GameState.tr_text("camera_btn")
+		if darkness_anchor != null:
+			darkness_anchor.visible = false
+
+
+func _on_camera_darkness_changed(is_dark: bool, _mean_luma: float) -> void:
+	if darkness_anchor == null:
+		return
+	var should_show := is_dark and camera_controller.is_camera_active and not _round_finished
+	darkness_anchor.visible = should_show
+	if should_show:
+		darkness_label.text = GameState.tr_text("ar_too_dark_notice")
+		_layout_darkness_banner()
+		if hint_banner != null:
+			hint_banner.visible = false
+			_hint_timer = 0.0
 
 
 func _on_camera_error(message: String) -> void:
@@ -1783,7 +1890,7 @@ func _on_camera_frame_updated(tex: ImageTexture) -> void:
 
 
 func _on_camera_motion_delta(dyaw: float, dpitch: float) -> void:
-	if _round_finished:
+	if _round_finished or _is_paused:
 		return
 	# The feed covers the screen and is cropped if the aspect ratios differ. Compensate for the
 	# enlargement, so that mosquitos stay attached to the visible camera image.
@@ -1814,10 +1921,90 @@ func _update_mute_btn() -> void:
 	mute_btn.text = GameState.tr_text("sound_off_btn") if AudioManager.is_all_muted() else GameState.tr_text("sound_on_btn")
 
 
+func _refresh_pause_text() -> void:
+	if pause_btn != null:
+		pause_btn.text = GameState.tr_text("pause_btn")
+	if pause_title_label != null:
+		pause_title_label.text = GameState.tr_text("pause_title")
+	if pause_resume_btn != null:
+		pause_resume_btn.text = GameState.tr_text("pause_resume")
+	if pause_quit_btn != null:
+		pause_quit_btn.text = GameState.tr_text("pause_quit")
+
+
+func _open_pause_menu() -> void:
+	if _round_finished or _is_paused:
+		return
+	_is_paused = true
+	_active_touches.clear()
+	_aim_touch_index = -1
+	_aim_finger_used_multitouch = false
+	_has_mouse_pos = false
+	_shoot_cooldown = maxf(_shoot_cooldown, 0.20)
+	_refresh_pause_text()
+	if pause_btn != null:
+		pause_btn.visible = false
+	if pause_overlay_root != null:
+		pause_overlay_root.visible = true
+	AudioManager.play_sfx("tick", -4.0, 0.04)
+	get_tree().paused = true
+
+
+func _close_pause_menu() -> void:
+	if not _is_paused:
+		return
+	_is_paused = false
+	_active_touches.clear()
+	_aim_touch_index = -1
+	_aim_finger_used_multitouch = false
+	_has_mouse_pos = false
+	_shoot_cooldown = 0.22
+	if pause_overlay_root != null:
+		pause_overlay_root.visible = false
+	if pause_btn != null:
+		pause_btn.visible = not _round_finished
+	get_tree().paused = false
+
+
+func _on_pause_btn_pressed() -> void:
+	_open_pause_menu()
+
+
+func _on_pause_resume_pressed() -> void:
+	AudioManager.play_sfx("tick", -4.0, 0.04)
+	_close_pause_menu()
+
+
+func _on_pause_quit_pressed() -> void:
+	AudioManager.play_sfx("tick", -4.0, 0.05)
+	_is_paused = false
+	_round_finished = true
+	if pause_overlay_root != null:
+		pause_overlay_root.visible = false
+	if pause_btn != null:
+		pause_btn.visible = false
+	if darkness_anchor != null:
+		darkness_anchor.visible = false
+	if get_tree() != null and get_tree().paused:
+		get_tree().paused = false
+	camera_controller.stop_camera()
+	GameState.is_tutorial_mode = false
+	get_tree().change_scene_to_file("res://scenes/title_screen.tscn")
+
+
 func _finish_round() -> void:
 	if _round_finished:
 		return
 	_round_finished = true
+	_is_paused = false
+	if get_tree() != null and get_tree().paused:
+		get_tree().paused = false
+	if pause_overlay_root != null:
+		pause_overlay_root.visible = false
+	if pause_btn != null:
+		pause_btn.visible = false
+	if darkness_anchor != null:
+		darkness_anchor.visible = false
 	camera_controller.stop_camera()
 	AudioManager.play_sfx("round_over", -1.5, 0.02)
 	if _is_time_attack:
@@ -1872,6 +2059,10 @@ func _enter_tutorial_step(step: int) -> void:
 			tut_speedster.difficulty_evade_cd_mult *= 1.5
 		TUT_COMPLETE:
 			_round_finished = true
+			if pause_btn != null:
+				pause_btn.visible = false
+			if pause_overlay_root != null:
+				pause_overlay_root.visible = false
 			tutorial_anchor.visible = false
 			radar_left.visible = false
 			radar_right.visible = false
@@ -1916,6 +2107,8 @@ func _on_tutorial_mosquito_defeated() -> void:
 
 func _on_tut_start_hunt_pressed() -> void:
 	AudioManager.play_sfx("shoot", -3.0, 0.05)
+	if get_tree() != null and get_tree().paused:
+		get_tree().paused = false
 	camera_controller.stop_camera()
 	GameState.is_tutorial_mode = false
 	get_tree().change_scene_to_file("res://scenes/game_arena.tscn")
@@ -1923,6 +2116,37 @@ func _on_tut_start_hunt_pressed() -> void:
 
 func _on_menu_btn_pressed() -> void:
 	AudioManager.play_sfx("tick", -4.0, 0.05)
+	if get_tree() != null and get_tree().paused:
+		get_tree().paused = false
 	camera_controller.stop_camera()
 	GameState.is_tutorial_mode = false
 	get_tree().change_scene_to_file("res://scenes/title_screen.tscn")
+
+
+## A label that wraps its text needs a minimum width, otherwise it shrinks to one letter per line.
+func _layout_darkness_banner() -> void:
+	var vp := get_viewport_rect().size
+	var mode := GameState.get_ui_layout_mode(vp)
+	var font_size := 18
+	var text_width := 620.0
+	var top := 66
+	if mode == GameState.UI_MODE_PORTRAIT:
+		font_size = 40
+		text_width = clampf(vp.x - 240.0, 480.0, 960.0)
+		top = 424 if _paranoia_enabled else 302
+		_set_style_metrics(_darkness_style, 28.0, 18.0, 4, 20)
+	elif mode == GameState.UI_MODE_TOUCH_LANDSCAPE:
+		font_size = 24
+		text_width = clampf(vp.x - 320.0, 420.0, 820.0)
+		top = 104
+		_set_style_metrics(_darkness_style, 20.0, 10.0, 3, 14)
+	else:
+		_set_style_metrics(_darkness_style, 18.0, 8.0, 3, 12)
+	if _is_tutorial:
+		# Below the box with the instructions
+		top = tutorial_anchor.get_theme_constant("margin_top") + int(tutorial_banner.size.y) + 14
+	darkness_label.add_theme_font_override("font", GameState.get_body_font())
+	darkness_label.add_theme_font_size_override("font_size", font_size)
+	darkness_icon_label.add_theme_font_size_override("font_size", font_size + 4)
+	darkness_label.custom_minimum_size = Vector2(text_width, 0.0)
+	darkness_anchor.add_theme_constant_override("margin_top", top)
