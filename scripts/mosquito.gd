@@ -706,7 +706,7 @@ func update_mosquito(
 			_pick_new_wander_velocity()
 
 		# Paranoia-driven crosshair avoidance (active when paranoia_level > 0, scaled by difficulty paranoia_strength_mult).
-		# Never active in Easy (paranoia_level == 0) and gentle in Medium when not shooting rapidly.
+		# Never active in Easy (paranoia_level == 0) and kept fair & catchable across Medium, Hard, and Time Attack.
 		var clamped_paranoia := clampf(paranoia_level, 0.0, 1.0) * clampf(paranoia_strength_mult, 0.0, 1.5)
 		if clamped_paranoia > 0.001 and _evade_burst_timer <= 0.0:
 			var pre_rel_yaw := wrapf(world_yaw - cam_yaw, -PI, PI)
@@ -714,9 +714,9 @@ func update_mosquito(
 			var pre_nx := pre_rel_yaw / maxf(0.001, fov_x * 0.5)
 			var pre_ny := pre_rel_pitch / maxf(0.001, fov_y * 0.5)
 			var fov_dist := Vector2(pre_nx, pre_ny).length()
-			if fov_dist < 1.35:
-				var prox := clampf(1.0 - (fov_dist / 1.35), 0.0, 1.0)
-				var flee_strength := clamped_paranoia * (0.30 + 0.70 * prox)
+			if fov_dist < 1.05:
+				var prox := clampf(1.0 - (fov_dist / 1.05), 0.0, 1.0)
+				var flee_strength := clamped_paranoia * (0.20 + 0.80 * prox)
 				var away := Vector2(pre_nx, pre_ny)
 				if away.length() < 0.08:
 					var vel_hint := Vector2(_yaw_vel, _pitch_vel)
@@ -728,14 +728,14 @@ func update_mosquito(
 					away.x = signf(away.x) if absf(away.x) > 0.1 else (1.0 if _yaw_vel >= 0.0 else -1.0)
 					away.y *= 0.2
 					away = away.normalized()
-				_yaw_vel += away.x * 2.6 * flee_strength * difficulty_speed_mult * delta
-				_pitch_vel += away.y * 1.55 * flee_strength * difficulty_speed_mult * delta
+				_yaw_vel += away.x * 1.45 * flee_strength * difficulty_speed_mult * delta
+				_pitch_vel += away.y * 0.90 * flee_strength * difficulty_speed_mult * delta
 
 		# Smoothly damp burst or paranoia-boosted velocity back toward normal cruise speed
 		if _evade_burst_timer <= 0.0:
 			var spd_scale := difficulty_speed_mult * tutorial_speed_scale
-			var max_cruise_yaw := base_yaw_speed * yaw_speed_mult * spd_scale * (1.35 + 0.85 * clamped_paranoia)
-			var max_cruise_pitch := base_pitch_speed * pitch_speed_mult * spd_scale * (1.35 + 0.85 * clamped_paranoia)
+			var max_cruise_yaw := base_yaw_speed * yaw_speed_mult * spd_scale * (1.20 + 0.45 * clamped_paranoia)
+			var max_cruise_pitch := base_pitch_speed * pitch_speed_mult * spd_scale * (1.20 + 0.45 * clamped_paranoia)
 			if absf(_yaw_vel) > max_cruise_yaw:
 				_yaw_vel = move_toward(_yaw_vel, signf(_yaw_vel) * max_cruise_yaw, delta * 3.5)
 			if absf(_pitch_vel) > max_cruise_pitch:

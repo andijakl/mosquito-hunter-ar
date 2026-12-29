@@ -6,7 +6,7 @@ const TITLE := "res://scenes/title_screen.tscn"
 const ARENA := "res://scenes/game_arena.tscn"
 const GAME_OVER := "res://scenes/game_over.tscn"
 const SETTINGS := "res://scenes/settings_screen.tscn"
-const SETTINGS_BUTTON_ROW := ^"UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/ButtonRow"
+const SETTINGS_BUTTONS := ^"UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/ButtonGrid"
 const PRIVACY_URL := "https://andijakl.github.io/mosquito-hunter-ar/privacy.html"
 
 
@@ -61,7 +61,7 @@ func _add_privacy_link(settings: Node) -> void:
 		var portrait: bool = GameState.get_ui_layout_mode(link.get_viewport_rect().size) == GameState.UI_MODE_PORTRAIT
 		link.text = "Privacy policy" if GameState.language == "en" else "Datenschutzerklärung"
 		link.add_theme_font_size_override("font_size", 38 if portrait else 24)
-	settings.get_node(SETTINGS_BUTTON_ROW).add_sibling(link)
+	settings.get_node(SETTINGS_BUTTONS).add_sibling(link)
 	refresh.call()
 	GameState.settings_changed.connect(refresh)
 	get_viewport().size_changed.connect(refresh)

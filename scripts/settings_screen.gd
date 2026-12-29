@@ -19,7 +19,9 @@ extends Control
 @onready var sfx_toggle: Button = $UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/SfxRow/HBox/ToggleButton
 @onready var music_label: Label = $UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/MusicRow/HBox/Label
 @onready var music_toggle: Button = $UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/MusicRow/HBox/ToggleButton
-@onready var back_button: Button = $UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/ButtonRow/BackButton
+@onready var button_grid: GridContainer = $UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/ButtonGrid
+@onready var licenses_button: Button = $UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/ButtonGrid/LicensesButton
+@onready var back_button: Button = $UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/ButtonGrid/BackButton
 @onready var virtual_keyboard: VirtualKeyboardOverlay = $VirtualKeyboard
 
 
@@ -38,6 +40,7 @@ func _ready() -> void:
 	depth_toggle.pressed.connect(_on_depth_toggled)
 	sfx_toggle.pressed.connect(_on_sfx_toggled)
 	music_toggle.pressed.connect(_on_music_toggled)
+	licenses_button.pressed.connect(_on_licenses_pressed)
 	back_button.pressed.connect(_on_back_pressed)
 
 	GameState.settings_changed.connect(_refresh_ui)
@@ -133,8 +136,13 @@ func _apply_responsive_layout() -> void:
 		sfx_toggle.custom_minimum_size = Vector2(250, 102)
 		music_toggle.custom_minimum_size = Vector2(250, 102)
 
+		button_grid.columns = 1
+		button_grid.add_theme_constant_override("h_separation", 18)
+		button_grid.add_theme_constant_override("v_separation", 16)
+		licenses_button.add_theme_font_size_override("font_size", 46)
+		licenses_button.custom_minimum_size = Vector2(360, 112)
 		back_button.add_theme_font_size_override("font_size", 52)
-		back_button.custom_minimum_size = Vector2(500, 124)
+		back_button.custom_minimum_size = Vector2(360, 124)
 	elif is_touch_land:
 		ui_margin.add_theme_constant_override("margin_left", 20)
 		ui_margin.add_theme_constant_override("margin_right", 20)
@@ -176,8 +184,12 @@ func _apply_responsive_layout() -> void:
 		sfx_toggle.custom_minimum_size = Vector2(178, 58)
 		music_toggle.custom_minimum_size = Vector2(178, 58)
 
+		button_grid.columns = 2
+		button_grid.add_theme_constant_override("h_separation", 16)
+		licenses_button.add_theme_font_size_override("font_size", 30)
+		licenses_button.custom_minimum_size = Vector2(260, 66)
 		back_button.add_theme_font_size_override("font_size", 32)
-		back_button.custom_minimum_size = Vector2(270, 66)
+		back_button.custom_minimum_size = Vector2(240, 66)
 	else:
 		ui_margin.add_theme_constant_override("margin_left", 20)
 		ui_margin.add_theme_constant_override("margin_right", 20)
@@ -219,8 +231,12 @@ func _apply_responsive_layout() -> void:
 		sfx_toggle.custom_minimum_size = Vector2(158, 44)
 		music_toggle.custom_minimum_size = Vector2(158, 44)
 
+		button_grid.columns = 2
+		button_grid.add_theme_constant_override("h_separation", 14)
+		licenses_button.add_theme_font_size_override("font_size", 24)
+		licenses_button.custom_minimum_size = Vector2(240, 50)
 		back_button.add_theme_font_size_override("font_size", 26)
-		back_button.custom_minimum_size = Vector2(230, 50)
+		back_button.custom_minimum_size = Vector2(220, 50)
 
 
 func _refresh_ui() -> void:
@@ -246,7 +262,16 @@ func _refresh_ui() -> void:
 	music_label.text = GameState.tr_text("setting_music")
 	de_button.text = GameState.tr_text("lang_de")
 	en_button.text = GameState.tr_text("lang_en")
+	licenses_button.text = GameState.tr_text("licenses_credits")
 	back_button.text = GameState.tr_text("back")
+
+	GameState.apply_colored_button_style(
+		licenses_button,
+		Color(0.20, 0.74, 0.88, 1.0),
+		Color(0.32, 0.84, 0.96, 1.0),
+		Color(0.14, 0.58, 0.72, 1.0),
+		Color(0.05, 0.06, 0.08, 1.0)
+	)
 
 	# Language buttons active highlight
 	var de_active := GameState.language == "de"
@@ -325,6 +350,11 @@ func _on_sfx_toggled() -> void:
 func _on_music_toggled() -> void:
 	GameState.set_music_enabled(not GameState.music_enabled)
 	AudioManager.play_sfx("tick", -4.0, 0.05)
+
+
+func _on_licenses_pressed() -> void:
+	AudioManager.play_sfx("tick", -4.0, 0.05)
+	get_tree().change_scene_to_file("res://scenes/licenses_screen.tscn")
 
 
 func _on_back_pressed() -> void:

@@ -124,3 +124,4 @@ Please check the current forms in the Play Console, Google changes them regularl
 
 - On Android 16, the back button only works because `build_android.sh` switches off the new back navigation (`enableOnBackInvokedCallback`). Google calls this a temporary solution. When changing to a newer Godot version, check if it is still needed.
 - The game assumes a horizontal field of view of 76 degrees, like in the browser. Mosquitos stay attached to the image in any case, but a full turn may not match exactly.
+- The depth display looks like tall, blurry columns in portrait. It has 8 x 6 cells for the entire camera image, so each cell is about 2.4 times as high as wide for a 9:16 image. In simulated rooms, near and far were told apart as reliably as in landscape.

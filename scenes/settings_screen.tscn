@@ -346,13 +346,24 @@ layout_mode = 2
 focus_mode = 0
 text = "AN"
 
-[node name="ButtonRow" type="HBoxContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox"]
+[node name="ButtonGrid" type="GridContainer" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox"]
 layout_mode = 2
-alignment = 1
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 12
+columns = 2
 
-[node name="BackButton" type="Button" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/ButtonRow"]
+[node name="LicensesButton" type="Button" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/ButtonGrid"]
 custom_minimum_size = Vector2(240, 52)
 layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "LIZENZEN & CREDITS"
+
+[node name="BackButton" type="Button" parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox/ButtonGrid"]
+custom_minimum_size = Vector2(240, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
 text = "ZURÜCK"
 
 [node name="VirtualKeyboard" parent="." instance=ExtResource("4_vkb")]

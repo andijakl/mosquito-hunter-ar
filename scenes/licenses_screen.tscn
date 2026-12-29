@@ -1,0 +1,422 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/licenses_screen.gd" id="1_licenses"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/room_panorama.png" id="2_pano"]
+[ext_resource type="Script" path="res://scripts/comic_panel_decor.gd" id="3_decor"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+bg_color = Color(0.09, 0.14, 0.19, 0.97)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.04, 0.05, 0.07, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0.02, 0.03, 0.05, 0.92)
+shadow_size = 0
+shadow_offset = Vector2(7, 8)
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_header"]
+bg_color = Color(0.09, 0.24, 0.33, 1)
+border_width_bottom = 4
+border_color = Color(0.04, 0.05, 0.07, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_footer"]
+bg_color = Color(0.07, 0.12, 0.17, 0.98)
+border_width_top = 4
+border_color = Color(0.04, 0.05, 0.07, 1)
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_badge"]
+bg_color = Color(0.08, 0.28, 0.37, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.04, 0.05, 0.07, 1)
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+shadow_color = Color(0.02, 0.03, 0.05, 0.9)
+shadow_size = 0
+shadow_offset = Vector2(3, 4)
+content_margin_left = 18.0
+content_margin_top = 5.0
+content_margin_right = 18.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_inner"]
+bg_color = Color(0.13, 0.2, 0.27, 0.98)
+border_width_left = 5
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.04, 0.05, 0.07, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0.02, 0.03, 0.05, 0.88)
+shadow_size = 0
+shadow_offset = Vector2(3, 4)
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_license_box"]
+bg_color = Color(0.07, 0.11, 0.16, 0.98)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.24, 0.78, 0.88, 0.55)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 14.0
+content_margin_top = 12.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
+
+[node name="LicensesScreen" type="Control" groups=["pf_scene"]]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_licenses")
+
+[node name="Bg" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_pano")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.05, 0.08, 0.12, 0.64)
+
+[node name="UI" type="CanvasLayer" parent="."]
+layer = 20
+
+[node name="Margin" type="MarginContainer" parent="UI"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 18
+
+[node name="Card" type="PanelContainer" parent="UI/Margin"]
+custom_minimum_size = Vector2(820, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 3
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="BgDecor" type="Control" parent="UI/Margin/Card"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_decor")
+decor_mode = 1
+accent_color = Color(0.24, 0.78, 0.88, 1)
+secondary_color = Color(1, 0.82, 0.14, 1)
+
+[node name="RootVBox" type="VBoxContainer" parent="UI/Margin/Card"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 1
+theme_override_constants/separation = 0
+
+[node name="HeaderBanner" type="PanelContainer" parent="UI/Margin/Card/RootVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_header")
+
+[node name="HeaderDecor" type="Control" parent="UI/Margin/Card/RootVBox/HeaderBanner"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_decor")
+decor_mode = 0
+accent_color = Color(1, 0.82, 0.14, 1)
+
+[node name="HeaderMargin" type="MarginContainer" parent="UI/Margin/Card/RootVBox/HeaderBanner"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 18
+
+[node name="HeadingLabel" type="Label" parent="UI/Margin/Card/RootVBox/HeaderBanner/HeaderMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.14, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 1)
+theme_override_constants/outline_size = 9
+theme_override_font_sizes/font_size = 50
+text = "LIZENZEN & CREDITS"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="BodyScroll" type="ScrollContainer" parent="UI/Margin/Card/RootVBox"]
+clip_contents = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 1
+follow_focus = true
+scroll_deadzone = 10
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+
+[node name="BodyMargin" type="MarginContainer" parent="UI/Margin/Card/RootVBox/BodyScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 36
+
+[node name="VBox" type="VBoxContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_override_constants/separation = 14
+
+[node name="CreditsBadge" type="PanelContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
+
+[node name="Label" type="Label" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/CreditsBadge"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.24, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 24
+text = "CREDITS"
+horizontal_alignment = 1
+
+[node name="CreditsCard" type="PanelContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_inner")
+
+[node name="VBox" type="VBoxContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/CreditsCard"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 8
+
+[node name="Subtitle" type="Label" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/CreditsCard/VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.35, 0.96, 0.56, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 21
+text = "MÜCKEN-JÄGER AR / MOSQUITO HUNTER AR"
+autowrap_mode = 3
+
+[node name="Body" type="Label" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/CreditsCard/VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.92, 0.96, 0.99, 1)
+theme_override_font_sizes/font_size = 16
+text = "Credits"
+autowrap_mode = 3
+
+[node name="EngineBadge" type="PanelContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
+
+[node name="Label" type="Label" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/EngineBadge"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.24, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 24
+text = "GODOT ENGINE"
+horizontal_alignment = 1
+
+[node name="EngineCard" type="PanelContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_inner")
+
+[node name="VBox" type="VBoxContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/EngineCard"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/EngineCard/VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.36, 0.82, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 21
+text = "GODOT ENGINE – MIT-LIZENZ"
+autowrap_mode = 3
+
+[node name="Intro" type="Label" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/EngineCard/VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.92, 0.96, 0.99, 1)
+theme_override_font_sizes/font_size = 16
+text = "Powered by Godot Engine."
+autowrap_mode = 3
+
+[node name="LicenseBox" type="PanelContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/EngineCard/VBox"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_license_box")
+
+[node name="LicenseText" type="Label" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/EngineCard/VBox/LicenseBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.84, 0.91, 0.96, 1)
+theme_override_font_sizes/font_size = 14
+text = "MIT License"
+autowrap_mode = 3
+
+[node name="FontsBadge" type="PanelContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
+
+[node name="Label" type="Label" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/FontsBadge"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.24, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 24
+text = "SCHRIFTARTEN & DRITTANBIETER"
+horizontal_alignment = 1
+
+[node name="FontsCard" type="PanelContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_inner")
+
+[node name="VBox" type="VBoxContainer" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/FontsCard"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 8
+
+[node name="FontsTitle" type="Label" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/FontsCard/VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.28, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 21
+text = "OPEN-SOURCE-SCHRIFTARTEN (SIL OFL 1.1)"
+autowrap_mode = 3
+
+[node name="FontsBody" type="Label" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/FontsCard/VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.92, 0.96, 0.99, 1)
+theme_override_font_sizes/font_size = 16
+text = "OFL 1.1"
+autowrap_mode = 3
+
+[node name="ThirdPartyTitle" type="Label" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/FontsCard/VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.36, 0.82, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.07, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 21
+text = "WEITERE OPEN-SOURCE-KOMPONENTEN"
+autowrap_mode = 3
+
+[node name="ThirdPartyBody" type="Label" parent="UI/Margin/Card/RootVBox/BodyScroll/BodyMargin/VBox/FontsCard/VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.92, 0.96, 0.99, 1)
+theme_override_font_sizes/font_size = 16
+text = "Third-party libraries"
+autowrap_mode = 3
+
+[node name="FooterBanner" type="PanelContainer" parent="UI/Margin/Card/RootVBox"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_footer")
+
+[node name="FooterMargin" type="MarginContainer" parent="UI/Margin/Card/RootVBox/FooterBanner"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 14
+
+[node name="ButtonRow" type="HBoxContainer" parent="UI/Margin/Card/RootVBox/FooterBanner/FooterMargin"]
+layout_mode = 2
+mouse_filter = 1
+alignment = 1
+
+[node name="BackButton" type="Button" parent="UI/Margin/Card/RootVBox/FooterBanner/FooterMargin/ButtonRow"]
+custom_minimum_size = Vector2(260, 54)
+layout_mode = 2
+focus_mode = 0
+text = "ZURÜCK"

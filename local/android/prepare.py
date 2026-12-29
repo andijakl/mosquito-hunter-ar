@@ -63,8 +63,8 @@ require(
     r"^@onready var camera_controller\b", r"^@onready var camera_feed_rect: TextureRect = \$BackdropLayer/CameraFeedRect",
 )
 require("scenes/game_arena.tscn", r'^\[node name="CameraFeedController" type="Node" parent="\."\]')
-require("scenes/settings_screen.tscn", r'^\[node name="ButtonRow" .*parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox"\]')
-for scene in ("title_screen", "game_over", "settings_screen", "guide_screen"):
+require("scenes/settings_screen.tscn", r'^\[node name="ButtonGrid" .*parent="UI/Margin/Scroll/CenterBox/Card/RootVBox/BodyMargin/VBox"\]')
+for scene in ("title_screen", "game_over", "settings_screen", "guide_screen", "licenses_screen"):
     require(f"scenes/{scene}.tscn", r"^\[gd_scene")
 
 # Storage: our version has to provide all functions of the current Pillowfort version
@@ -75,7 +75,7 @@ problems += [f"local/android/port/storage.gd lacks: {name}" for name in sorted(m
 
 # Other code that only works in the browser
 known = {"scripts/camera_feed_controller.gd", "scripts/game_arena.gd", "scripts/guide_screen.gd",
-         "pillowfort/gamepad.gd", "pillowfort/storage.gd"}
+         "scripts/licenses_screen.gd", "pillowfort/gamepad.gd", "pillowfort/storage.gd"}
 for file in sorted([*PROJECT.glob("scripts/*.gd"), *PROJECT.glob("pillowfort/*.gd")]):
     name = str(file.relative_to(PROJECT))
     if "JavaScriptBridge" in file.read_text(encoding="utf-8") and name not in known:

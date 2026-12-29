@@ -88,9 +88,10 @@ const BASE_HUNT_MOSQUITOS := 5
 @onready var pause_resume_btn: Button = $PauseOverlayLayer/PauseRoot/Margin/CenterBox/Card/RootVBox/BodyMargin/VBox/ResumeButton
 @onready var pause_quit_btn: Button = $PauseOverlayLayer/PauseRoot/Margin/CenterBox/Card/RootVBox/BodyMargin/VBox/QuitButton
 
-@export var paranoia_per_shot: float = 0.20
-@export var paranoia_decay_rate: float = 0.12
-@export var paranoia_decay_grace: float = 0.35
+@export var paranoia_per_shot: float = 0.10
+@export var paranoia_per_hit: float = 0.03
+@export var paranoia_decay_rate: float = 0.22
+@export var paranoia_decay_grace: float = 0.18
 
 const TUT_NONE := 0
 const TUT_AIM := 1
@@ -184,9 +185,10 @@ func _ready() -> void:
 	_diff_config = GameState.get_difficulty_config(GameState.DIFF_EASY if _is_tutorial else GameState.difficulty)
 	_miss_penalty = 0 if _is_tutorial else int(_diff_config.get("miss_penalty", POINTS_MISS))
 	_paranoia_enabled = false if _is_tutorial else bool(_diff_config.get("paranoia_enabled", false))
-	paranoia_per_shot = float(_diff_config.get("paranoia_per_shot", 0.16))
-	paranoia_decay_rate = float(_diff_config.get("paranoia_decay_rate", 0.14))
-	paranoia_decay_grace = float(_diff_config.get("paranoia_decay_grace", 0.30))
+	paranoia_per_shot = float(_diff_config.get("paranoia_per_shot", 0.10))
+	paranoia_per_hit = float(_diff_config.get("paranoia_per_hit", paranoia_per_shot * 0.3))
+	paranoia_decay_rate = float(_diff_config.get("paranoia_decay_rate", 0.22))
+	paranoia_decay_grace = float(_diff_config.get("paranoia_decay_grace", 0.18))
 	if crosshair != null:
 		crosshair.set_reticle_scale(float(_diff_config.get("crosshair_scale", 1.0)))
 
@@ -1569,14 +1571,6 @@ func _fire_cannon() -> void:
 	_shoot_cooldown = 0.14
 	shots_fired += 1
 
-	if _paranoia_enabled:
-		paranoia = clampf(paranoia + paranoia_per_shot, 0.0, 1.0)
-		_paranoia_decay_delay = paranoia_decay_grace
-		if paranoia >= 0.72 and not _prev_paranoia_high and _paranoia_warn_cooldown <= 0.0:
-			_prev_paranoia_high = true
-			_paranoia_warn_cooldown = 3.5
-			AudioManager.play_sfx("paranoia_warn", -4.0, 0.06)
-
 	AudioManager.play_sfx("shoot", -3.0, 0.1)
 
 	var center := get_viewport_rect().size * 0.5
@@ -1608,6 +1602,16 @@ func _fire_cannon() -> void:
 			best_dist = dist
 			hit_egg = c
 			hit_target = null
+
+	var did_hit := (hit_egg != null or hit_target != null)
+	if _paranoia_enabled:
+		var p_gain := paranoia_per_hit if did_hit else paranoia_per_shot
+		paranoia = clampf(paranoia + p_gain, 0.0, 1.0)
+		_paranoia_decay_delay = paranoia_decay_grace * (0.5 if did_hit else 1.0)
+		if paranoia >= 0.72 and not _prev_paranoia_high and _paranoia_warn_cooldown <= 0.0:
+			_prev_paranoia_high = true
+			_paranoia_warn_cooldown = 3.5
+			AudioManager.play_sfx("paranoia_warn", -4.0, 0.06)
 
 	if hit_egg != null:
 		var egg_pos := hit_egg.position

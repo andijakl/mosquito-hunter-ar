@@ -10,6 +10,8 @@ How to bring a new Pillowfort release into this folder, check our fixes, and bui
 
    Afterwards, `git status` and `git diff` show what Pillowfort changed. If there are new fonts, add them to `THIRD-PARTY.txt`.
 
+   Check that no personal data gets published. In particular, Pillowfort's credits text contains a personal name (`lic_credits_body` in `scripts/game_state.gd`, German and English), which is replaced with a neutral wording here.
+
 2. **Check the fixes.** This changes nothing:
 
    ```bash
@@ -105,3 +107,4 @@ This is not a bug in the game. The browser blocks the camera if the surrounding 
 | 2026-12-27 | All previous fixes still included. Depth estimation corrected (`pillowfort-prompt-depth.md`). New: depth display setting, paranoia also in other modes, music per difficulty |
 | 2026-12-28 | Motion and depth fixes taken over by Pillowfort without changes. New: pause menu, "too dark" notice (layout corrected, `pillowfort-prompt-ui.md`), on-screen keyboard for the player name, splash screen. Also fixed: settings button at the top right |
 | 2026-12-28, second release | All fixes taken over by Pillowfort, nothing to restore. New: buzzing sounds of the mosquitos, improved hit sounds. Android app added (`ANDROID.md`) |
+| 2026-12-29 | All fixes still included, nothing to restore. New: easier difficulty levels, licenses and credits screen (name replaced with a neutral wording). Android app adapted to the changed settings screen |
