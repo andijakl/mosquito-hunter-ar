@@ -67,7 +67,7 @@ How to bring a new Pillowfort release into this folder, check our fixes, and bui
 
 ## Which fixes, and why
 
-The exact code is in `pillowfort-prompt.md`, for the depth estimation in `pillowfort-prompt-depth.md`, and for the user interface in `pillowfort-prompt-ui.md`. The script reads it from there, so new fixes to these functions also need to be changed in these files.
+The exact code is in `pillowfort-prompt.md`, for the depth estimation in `pillowfort-prompt-depth.md` (it builds on the depth estimation that Pillowfort has since 2026-12-28), and for the user interface in `pillowfort-prompt-ui.md`. The script reads it from there, so new fixes to these functions also need to be changed in these files.
 
 | Fix | Without it | Edits |
 |---|---|---|
@@ -75,11 +75,28 @@ The exact code is in `pillowfort-prompt.md`, for the depth estimation in `pillow
 | Motion is scaled to the visible part of the camera image (`game_arena.gd`) | Mosquitos slide relative to the image, especially in portrait format | section 1 |
 | Late or duplicate camera streams are stopped | Camera stays on after the round | D, G, H, I, J, L |
 | Error message for embedded pages | "Permission denied", although the page is blocked by its iframe | K |
-| Depth estimation: near and far are no longer swapped, turning the camera isn't mistaken for parallax, the depth map moves along with the room, less computing time | Mosquitos get the wrong size at edges, edges are rated by random values, stuttering | `pillowfort-prompt-depth.md` |
+| Depth estimation: square blocks in portrait format, near and far in the right order, turning the camera isn't mistaken for parallax, computing time spread over several frames. The depth display only colors measured cells | Mosquitos get the wrong size at edges, edges are rated by random values, stuttering | `pillowfort-prompt-depth.md` |
 | "Too dark" notice has a proper width, also on phones and in the tutorial | The text covers the crosshair, with one letter per line | `pillowfort-prompt-ui.md` |
 | Settings button at the top right of the title screen lies above the scroll area | The button does nothing | `pillowfort-prompt-ui.md` |
 | Note in the code to keep the logic | Pillowfort might rewrite it | A |
 | `export_presets.cfg` with `include_filter="*.json"` | No web export; without the filter, the mosquito animations are missing | - |
+
+## How well the depth estimation works
+
+Measured on 2026-12-31 with four phone videos in portrait format (moving like when playing, sideways past a near object, turning on the spot). The true distances come from a 3D reconstruction of the scene with COLMAP. The videos are private and not part of the repository.
+
+| | Before | Now |
+|---|---|---|
+| Near and far in the right order | 74 % | 91 % |
+| Only cells at the same height in the image (guessing: 50 %) | 68 % | 81 % |
+| Frames with false depth, if the phone only turns | 29 % | 0.1 % |
+| Part of the visible image with a depth value | 46 % | 52 % |
+| Landing spots with a measured depth jump that are at a real one (without a measured jump) | 23 % (29 %) | 28 % (16 %) |
+
+- Simply assuming that lower parts of the image are closer is right in 94 % of the cases in these outdoor scenes. The second row is therefore the more meaningful one.
+- The turn-only test combines real images (a panorama from the videos) with the real hand rotations, but without any change of position.
+- Depth is a hint for landing spots, not a guarantee: overall, about a third of the best spots are at a real depth step, as before. The others are visible edges, such as window frames.
+- The videos have a field of view of 62 degrees along the long side, the game assumes 76. This hardly affects the depth, but one full turn of the phone in portrait format is about two turns in the game.
 
 ## Saving scores and settings
 
@@ -95,7 +112,7 @@ This is not a bug in the game. The browser blocks the camera if the surrounding 
 
 ## Known limitations outside of Pillowfort
 
-- Depth is relative (nearer or farther) and coarse, with 8x6 blocks. It needs textured surfaces and a sideways movement of the camera.
+- Depth is relative (nearer or farther) and coarse, with 8x14 square blocks in portrait format (8x6 in landscape). It needs textured surfaces and a sideways movement of the camera.
 - Two images alone don't reveal the direction of the movement. The code assumes that the camera moves to the side it turns to, as with a phone held in front of the body. If you walk around an object while keeping it in view, near and far can be swapped.
 
 ## History
@@ -108,3 +125,4 @@ This is not a bug in the game. The browser blocks the camera if the surrounding 
 | 2026-12-28 | Motion and depth fixes taken over by Pillowfort without changes. New: pause menu, "too dark" notice (layout corrected, `pillowfort-prompt-ui.md`), on-screen keyboard for the player name, splash screen. Also fixed: settings button at the top right |
 | 2026-12-28, second release | All fixes taken over by Pillowfort, nothing to restore. New: buzzing sounds of the mosquitos, improved hit sounds. Android app added (`ANDROID.md`) |
 | 2026-12-29 | All fixes still included, nothing to restore. New: easier difficulty levels, licenses and credits screen (name replaced with a neutral wording). Android app adapted to the changed settings screen |
+| 2026-12-31 | No new Pillowfort version. Depth estimation improved for portrait format with real videos (new `pillowfort-prompt-depth.md`), clearer depth display |

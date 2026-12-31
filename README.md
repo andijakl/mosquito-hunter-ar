@@ -50,7 +50,7 @@ The game is made with [Godot](https://godotengine.org) 4.5 and exported to WebAs
 
 It also estimates depth, to find edges of objects where mosquitos can land:
 
-1. The current image is compared to an earlier one from a history of up to six images. For each of 8x6 blocks, the game measures how far it moved.
+1. The current image is compared to an earlier one from a history of up to six images. For each of 8x14 square blocks (portrait format, fewer in landscape), the game measures how far it moved.
 2. Turning the phone moves the entire image. This common motion is removed. What remains is the parallax: near objects move more than far ones. If you only turn on the spot and the camera doesn't change its position, there is no parallax and therefore no depth.
 3. Mosquitos prefer visible vertical edges where the depth changes. Without depth, they use the strongest visible edges.
 

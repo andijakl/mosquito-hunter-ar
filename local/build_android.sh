@@ -88,7 +88,7 @@ fi
 TMP="$(mktemp -d)"
 trap 'rm -rf "${TMP:?}"' EXIT
 mkdir -p "$TMP/project/android/build" "$TMP/home/godot"
-tar -C "$ROOT" --exclude=./build --exclude=./local --exclude=./docs --exclude=./.godot --exclude=./.git -cf - . | tar -C "$TMP/project" -xf -
+tar -C "$ROOT" --exclude=./build --exclude=./videos --exclude=./local --exclude=./docs --exclude=./.godot --exclude=./.git -cf - . | tar -C "$TMP/project" -xf -
 python3 "$ROOT/local/android/prepare.py" "$TMP/project" "$FORMAT"
 
 unzip -q "$TEMPLATE" -d "$TMP/project/android/build"

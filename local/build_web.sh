@@ -37,7 +37,7 @@ fi
 TMP="$(mktemp -d)"
 trap 'rm -rf "${TMP:?}"' EXIT
 mkdir "$TMP/project" "$TMP/out" "$TMP/godot"
-tar -C "$ROOT" --exclude=./build --exclude=./local --exclude=./.godot --exclude=./.git -cf - . | tar -C "$TMP/project" -xf -
+tar -C "$ROOT" --exclude=./build --exclude=./videos --exclude=./local --exclude=./.godot --exclude=./.git -cf - . | tar -C "$TMP/project" -xf -
 sed -i "s#^custom_template/release=.*#custom_template/release=\"$TEMPLATE\"#" "$TMP/project/export_presets.cfg"
 
 export XDG_DATA_HOME="$TMP/godot" XDG_CONFIG_HOME="$TMP/godot" XDG_CACHE_HOME="$TMP/godot"

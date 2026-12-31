@@ -49,8 +49,8 @@ func update_depth_overlay(
 				var d := clampf(depth_map[idx], 0.0, 1.0)
 				var conf := clampf(depth_confidence[idx], 0.0, 1.0) if has_conf else 0.75
 				var col := _depth_to_color(d)
-				# Keep overlay clearly transparent so live camera & mosquitos remain easy to see
-				col.a = lerpf(0.16, 0.44, conf)
+				# Only cells with a measurement are colored, the camera and mosquitos stay visible below
+				col.a = lerpf(0.35, 0.60, conf) if conf > 0.15 else 0.0
 				_depth_img.set_pixel(x, y, col)
 	else:
 		# Subtle translucent scanning wash while initial sideways parallax baseline is still being gathered
@@ -88,7 +88,8 @@ func _draw() -> void:
 	if draw_rect_area.size.x <= 1.0 or draw_rect_area.size.y <= 1.0:
 		draw_rect_area = Rect2(Vector2.ZERO, _viewport_size)
 
-	# Smooth bilinear-interpolated transparent depth estimation heatmap
+	# Transparent depth estimation heatmap. Sharp cells show what was really measured
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	draw_texture_rect(_depth_tex, draw_rect_area, false)
 
 	# Compact horizontal color-bar legend at bottom-right so Near/Far colors are self-explanatory

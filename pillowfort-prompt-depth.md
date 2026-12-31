@@ -1,134 +1,91 @@
-Please replace the depth estimation of the AR camera mode with this tested version. Apply the code exactly as given: don't rewrite, simplify or re-tune it. Only `scripts/camera_feed_controller.gd` changes; keep everything else, especially the motion estimation.
+Please improve the depth estimation of the AR camera mode with this tested version. Apply the code exactly as given: don't rewrite, simplify or re-tune it. Only `scripts/camera_feed_controller.gd` and `scripts/ar_scan_overlay.gd` change; keep everything else, especially the motion estimation.
 
-What was wrong, measured with rendered rooms of known geometry:
-- Near and far were swapped. With parallax, near objects move more than far ones, not less.
-- Turning the camera moves the entire image and reveals no depth, but was used as if it was parallax. Now the motion common to all blocks is removed first, and the depth map is only updated if the rest is clearly above the noise.
-- The depth map stuck to the screen while the camera panned. Now it moves along with the room.
-- It was slow. Now depth is only measured every third frame, and edges are only searched when requested.
+What was wrong, measured with real phone videos in portrait format and a 3D reconstruction of the scene:
+- The image was squeezed to 64 x 48 pixels, so in portrait format each block was 2.4 times as high as wide. Now the blocks are square, with as many rows as needed.
+- Depth that increases towards the top of the image (floor, lawn, table) was mistaken for a rolled phone and removed. The remaining values were partly random. Near and far are now in the right order in 91 % instead of 74 % of all comparisons.
+- Turning the phone on the spot showed false depth in 29 % of the frames. Now this is practically gone.
+- The work is spread over several frames to avoid stutter.
 
-## 1. Edits
+## 1. Edits in `scripts/camera_feed_controller.gd`
 
-**A.** Find:
+**1.** Find:
 ```gdscript
-const DEPTH_BLOCK_SIZE := 6
-```
-Replace with:
-```gdscript
+const DEPTH_GRID_ROWS := 6
 const DEPTH_BLOCK_SIZE := 8 # The blocks cover the entire image: 8 x 6 blocks on 64 x 48 pixels
 ```
-
-**B.** Find:
+Replace with:
 ```gdscript
-const DEPTH_MIN_BASELINE_PX := 4.0
+const DEPTH_MIN_ROWS := 6
+const DEPTH_MAX_ROWS := 14
+const DEPTH_BLOCK_SIZE := 8 # The blocks cover the entire image and are square: 8 x 14 on 64 x 112 pixels for 9:16
+```
+
+**2.** Find:
+```gdscript
+const DEPTH_SEARCH_VERT_PX := 2
 ```
 Replace with:
 ```gdscript
-const DEPTH_MIN_BASELINE_PX := 6.0
+const DEPTH_SEARCH_VERT_PX := 3
 ```
 
-**C.** Find:
+**3.** Find:
 ```gdscript
-const DEPTH_IDEAL_BASELINE_PX := 7.0
-```
-Replace with:
-```gdscript
-const DEPTH_IDEAL_BASELINE_PX := 10.0
-```
-
-**D.** Find:
-```gdscript
-const DEPTH_SEARCH_EXTRA_PX := 6
-```
-Replace with:
-```gdscript
-const DEPTH_SEARCH_NEAR_PX := 7
-const DEPTH_SEARCH_FAR_PX := 4
-```
-
-**E.** Find:
-```gdscript
-const DEPTH_MIN_BLOCK_GRADIENT := 2.2
-const DEPTH_MAX_BLOCK_SAD := 36.0
-```
-Replace with:
-```gdscript
-const DEPTH_MIN_BLOCK_TEXTURE := 250.0 # Sum of squared horizontal brightness steps within a block
-const DEPTH_MAX_BLOCK_ERROR := 14 # Mean brightness difference above which a block has no match
 const DEPTH_ESTIMATE_EVERY_FRAMES := 3 # Limits the computing time on phones
-const DEPTH_MIN_NEW_MOTION_PX := 1.0
-const DEPTH_MIN_CELLS := 10
-const DEPTH_MIN_PARALLAX_PX := 0.95 # Less than this can't be distinguished from a camera that only turns
-const DEPTH_KEEP_PARALLAX_PX := 0.8
-const DEPTH_MIN_PARALLAX_TO_NOISE := 4.0
-const DEPTH_CONFIDENCE_DECAY := 0.93
-const DEPTH_CONFIDENCE_FADE := 0.8
-const DEPTH_UNIQUENESS := 1.2
-const DEPTH_FIT_ITERATIONS := 5
-const DEPTH_FIT_OUTLIER_PX := 0.35
-const DEPTH_FIT_PRIOR: Array[float] = [0.001, 0.001, 0.001, 0.05, 0.05, 0.05]
-const DEPTH_EDGE_MIN_GRADIENT := 4.0 # Also a depth edge has to be visible, to know its exact position
-```
-
-**F.** Find:
-```gdscript
-var _depth_baseline_span_px: float = 0.0
 ```
 Replace with:
 ```gdscript
-var _depth_baseline_span_px: float = 0.0
-var _depth_image_size: Vector2 = Vector2(384, 216)
-var _depth_map_shift: Vector2 = Vector2.ZERO # Image shift for which the cells of the depth map apply
-var _depth_measured_shift: Vector2 = Vector2.INF
-var _depth_frames_since_estimate: int = 0
-var _depth_parallax_px: float = 0.0 # Average over the last measurements
-var _depth_has_parallax: bool = false
-var _depth_last_spread_px: float = 0.0
-var _depth_last_noise_px: float = 0.0
+const DEPTH_ESTIMATE_EVERY_FRAMES := 3 # Limits the computing time on phones
+const DEPTH_BLOCKS_PER_FRAME := 38 # A measurement is spread over several frames to avoid stutter
+```
+
+**4.** Find:
+```gdscript
+const DEPTH_DISCONTINUITY_THRESHOLD := 0.22
+const DEPTH_SMOOTH_ALPHA := 0.35
+```
+Replace with:
+```gdscript
+const DEPTH_DISCONTINUITY_THRESHOLD := 0.35
+const DEPTH_SMOOTH_ALPHA := 0.35
+const DEPTH_MAX_NEIGHBOUR_STEP := 0.2
+```
+
+**5.** Find:
+```gdscript
+
+var _depth_keyframes: Array[Dictionary] = []
+```
+Replace with:
+```gdscript
+
+var _depth_rows: int = DEPTH_MIN_ROWS
+var _depth_h: int = DEPTH_MIN_ROWS * DEPTH_BLOCK_SIZE # Image height for the depth estimation
+var _depth_keyframes: Array[Dictionary] = []
+```
+
+**6.** Find:
+```gdscript
 var _depth_luma: PackedByteArray = PackedByteArray()
-var _vertical_edges_dirty: bool = false
-```
-
-**G.** Find:
-```gdscript
-			var has_depth_edge := depth_jump >= DEPTH_DISCONTINUITY_THRESHOLD
 ```
 Replace with:
 ```gdscript
-			var has_depth_edge := depth_jump >= DEPTH_DISCONTINUITY_THRESHOLD and best_edge_score >= DEPTH_EDGE_MIN_GRADIENT
+var _depth_luma: PackedByteArray = PackedByteArray()
+var _depth_job: Dictionary = {} # Measurement in progress
+var _depth_job_steps: Vector2i = Vector2i.ZERO # Cells the map has moved since the measurement started
 ```
 
-**H.** Find:
+**7.** Find:
 ```gdscript
-	_depth_track_pitch = 0.0
+	_depth_keyframes.clear()
 ```
 Replace with:
 ```gdscript
-	_depth_track_pitch = 0.0
-	_depth_map_shift = Vector2.ZERO
-	_depth_measured_shift = Vector2.INF
-	_depth_frames_since_estimate = 0
-	_depth_parallax_px = 0.0
-	_depth_has_parallax = false
-	_depth_luma = PackedByteArray()
-	_vertical_edges_dirty = false
+	_depth_keyframes.clear()
+	_depth_job = {}
 ```
 
-**I.** Find:
-```gdscript
-func get_vertical_edge_landing_spots() -> Array[Dictionary]:
-	var now_sec := Time.get_ticks_msec() * 0.001
-```
-Replace with:
-```gdscript
-func get_vertical_edge_landing_spots() -> Array[Dictionary]:
-	var now_sec := Time.get_ticks_msec() * 0.001
-	if _vertical_edges_dirty:
-		# Only search for edges when somebody needs them, this is too expensive for every frame
-		_vertical_edges_dirty = false
-		_detect_vertical_edge_spots(_depth_luma, now_sec)
-```
-
-**J.** Find:
+**8.** Find:
 ```gdscript
 	small.convert(Image.FORMAT_L8)
 	small.shrink_x2()
@@ -141,110 +98,284 @@ func get_vertical_edge_landing_spots() -> Array[Dictionary]:
 Replace with:
 ```gdscript
 	small.convert(Image.FORMAT_L8)
+	# As many rows as needed for square blocks, so that the image isn't squeezed in portrait format
+	var rows := clampi(
+		roundi(float(img.get_height()) / float(img.get_width()) * DEPTH_GRID_COLS), DEPTH_MIN_ROWS, DEPTH_MAX_ROWS
+	)
+	if rows != _depth_rows:
+		_reset_depth_state()
+		_depth_rows = rows
+		_depth_h = rows * DEPTH_BLOCK_SIZE
+	small.resize(FLOW_W * 2, _depth_h * 2, Image.INTERPOLATE_BILINEAR)
 	small.shrink_x2()
-	small.shrink_x2()
-	small.resize(FLOW_W, FLOW_H, Image.INTERPOLATE_BILINEAR)
 	var cur_luma: PackedByteArray = small.get_data()
+	if cur_luma.size() != FLOW_W * _depth_h:
+		return
+```
+
+**9.** Find:
+```gdscript
+## Additive keyframe parallax depth pass on a FLOW_W x FLOW_H L8 luma frame.
+```
+Replace with:
+```gdscript
+## Additive keyframe parallax depth pass on a FLOW_W x _depth_h L8 luma frame.
+```
+
+**10.** Find:
+```gdscript
+func process_depth_frame_from_luma(cur_luma: PackedByteArray, cam_yaw_rad: float, cam_pitch_rad: float) -> void:
 	if cur_luma.size() != FLOW_W * FLOW_H:
 		return
-	_depth_image_size = Vector2(img.get_size())
+```
+Replace with:
+```gdscript
+func process_depth_frame_from_luma(cur_luma: PackedByteArray, cam_yaw_rad: float, cam_pitch_rad: float) -> void:
+	if cur_luma.size() != FLOW_W * _depth_h:
+		return
 ```
 
-**K.** Find:
+**11.** Find:
 ```gdscript
 	var cur_shift_y := -(cam_pitch_rad / maxf(0.001, fov_y_rad)) * float(FLOW_H)
 ```
 Replace with:
 ```gdscript
-	var cur_shift_y := -(cam_pitch_rad / maxf(0.001, fov_y_rad)) * float(FLOW_H)
-	var cur_shift := Vector2(cur_shift_x, cur_shift_y)
+	var cur_shift_y := -(cam_pitch_rad / maxf(0.001, fov_y_rad)) * float(_depth_h)
 ```
 
-**L.** Find:
+**12.** Find:
 ```gdscript
-
-	# 1. Compare against a saved keyframe if the camera has moved enough horizontally
-	var best_kf: Dictionary = _find_best_depth_keyframe(cur_shift_x, cur_shift_y)
-	if not best_kf.is_empty():
-		var kf_luma: PackedByteArray = best_kf["luma"]
-		var expected_dx := cur_shift_x - float(best_kf["shift_x"])
-		var expected_dy := cur_shift_y - float(best_kf["shift_y"])
-		if _estimate_parallax_depth(kf_luma, cur_luma, expected_dx, expected_dy):
-			_has_depth_map = true
-			_last_depth_sec = now_sec
-			depth_map_updated.emit(_depth_map, DEPTH_GRID_COLS, DEPTH_GRID_ROWS)
-
-	# 2. Save a new keyframe when horizontal movement from the latest keyframe is sufficient
+	var total_cells := DEPTH_GRID_COLS * DEPTH_GRID_ROWS
 ```
 Replace with:
 ```gdscript
-		_depth_map_shift = cur_shift
+	var total_cells := DEPTH_GRID_COLS * _depth_rows
+```
 
-	# 1. Keep the depth map attached to the room while the camera pans
-	_scroll_depth_map(cur_shift)
-
-	# 2. Compare against a saved keyframe if the camera has moved enough horizontally
-	_depth_frames_since_estimate += 1
-	if (
+**13.** Find:
+```gdscript
 		_depth_frames_since_estimate >= DEPTH_ESTIMATE_EVERY_FRAMES
-		and not (cur_shift.distance_to(_depth_measured_shift) < DEPTH_MIN_NEW_MOTION_PX)
-	):
-		var best_kf: Dictionary = _find_best_depth_keyframe(cur_shift_x, cur_shift_y)
-		if not best_kf.is_empty():
-			_depth_frames_since_estimate = 0
-			_depth_measured_shift = cur_shift
+```
+Replace with:
+```gdscript
+		_depth_job.is_empty()
+		and _depth_frames_since_estimate >= DEPTH_ESTIMATE_EVERY_FRAMES
+```
+
+**14.** Find:
+```gdscript
 			var kf_luma: PackedByteArray = best_kf["luma"]
 			var expected_dx := cur_shift_x - float(best_kf["shift_x"])
 			var expected_dy := cur_shift_y - float(best_kf["shift_y"])
 			if _estimate_parallax_depth(kf_luma, cur_luma, expected_dx, expected_dy):
 				_last_depth_sec = now_sec
 				depth_map_updated.emit(_depth_map, DEPTH_GRID_COLS, DEPTH_GRID_ROWS)
-
-	var known_cells := 0
-	for conf in _depth_confidence:
-		if conf > 0.15:
-			known_cells += 1
-	_has_depth_map = known_cells >= DEPTH_MIN_CELLS
-
-	# 3. Save a new keyframe when horizontal movement from the latest keyframe is sufficient
-```
-
-**M.** Find:
-```gdscript
-	# 3. Detect vertical edges (intensity gradients + horizontal depth discontinuities)
-	_detect_vertical_edge_spots(cur_luma, now_sec)
 ```
 Replace with:
 ```gdscript
-	# 4. Vertical edges are detected on demand, see get_vertical_edge_landing_spots()
-	_depth_luma = cur_luma
-	_vertical_edges_dirty = true
+			_start_depth_job(
+				best_kf["luma"], cur_luma,
+				cur_shift_x - float(best_kf["shift_x"]), cur_shift_y - float(best_kf["shift_y"])
+			)
+	if not _depth_job.is_empty() and _continue_depth_job():
+		_last_depth_sec = now_sec
+		depth_map_updated.emit(_depth_map, DEPTH_GRID_COLS, _depth_rows)
 ```
 
-## 2. Functions
-
-Delete `_depth_block_horiz_grad` and `_depth_block_sad`. Replace these functions including their comments, or add them if they don't exist yet:
+**15.** Find:
 ```gdscript
-## Moves the depth map by whole cells, so that each value stays at the same place in the room.
-func _scroll_depth_map(cur_shift: Vector2) -> void:
 	var cell := Vector2(float(FLOW_W) / DEPTH_GRID_COLS, float(FLOW_H) / DEPTH_GRID_ROWS)
-	var steps := Vector2i(((cur_shift - _depth_map_shift) / cell).round())
-	if steps == Vector2i.ZERO:
-		return
-	_depth_map_shift += Vector2(steps) * cell
+```
+Replace with:
+```gdscript
+	var cell := Vector2(float(FLOW_W) / DEPTH_GRID_COLS, float(_depth_h) / _depth_rows)
+```
+
+**16.** Find:
+```gdscript
 	var old_map := _depth_map.duplicate()
 	var old_conf := _depth_confidence.duplicate()
 	for gy in range(DEPTH_GRID_ROWS):
-		for gx in range(DEPTH_GRID_COLS):
-			var idx := gy * DEPTH_GRID_COLS + gx
-			var from_x := gx - steps.x
-			var from_y := gy - steps.y
+```
+Replace with:
+```gdscript
+	_depth_job_steps += steps
+	var old_map := _depth_map.duplicate()
+	var old_conf := _depth_confidence.duplicate()
+	for gy in range(_depth_rows):
+```
+
+**17.** Find:
+```gdscript
 			if from_x < 0 or from_x >= DEPTH_GRID_COLS or from_y < 0 or from_y >= DEPTH_GRID_ROWS:
-				_depth_map[idx] = 0.5
-				_depth_confidence[idx] = 0.0
-			else:
-				_depth_map[idx] = old_map[from_y * DEPTH_GRID_COLS + from_x]
-				_depth_confidence[idx] = old_conf[from_y * DEPTH_GRID_COLS + from_x]
+```
+Replace with:
+```gdscript
+			if from_x < 0 or from_x >= DEPTH_GRID_COLS or from_y < 0 or from_y >= _depth_rows:
+```
+
+**18.** Find:
+```gdscript
+## horizontally (z) and vertically (w). z is 0 if the block can't be matched.
+static func _match_depth_block(
+	kf: PackedByteArray,
+```
+Replace with:
+```gdscript
+## horizontally (z) and vertically (w). z is 0 if the block can't be matched.
+func _match_depth_block(
+	kf: PackedByteArray,
+```
+
+**19.** Find:
+```gdscript
+	var min_dy := maxi(base_dy - DEPTH_SEARCH_VERT_PX, by + DEPTH_BLOCK_SIZE + 1 - FLOW_H)
+```
+Replace with:
+```gdscript
+	var min_dy := maxi(base_dy - DEPTH_SEARCH_VERT_PX, by + DEPTH_BLOCK_SIZE + 1 - _depth_h)
+```
+
+**20.** Find:
+```gdscript
+	if base_dx - 2 < min_dx or base_dx + 2 > max_dx or min_dy > max_dy:
+```
+Replace with:
+```gdscript
+	if base_dx - 2 < min_dx or base_dx + 2 > max_dx or min_dy > max_dy:
+		return Vector4.ZERO
+
+	# Without vertical structure, the horizontal motion can't be seen
+	var texture := 0
+	for y in range(maxi(1, by), mini(_depth_h - 1, by + DEPTH_BLOCK_SIZE)):
+		for i in range(y * FLOW_W + maxi(1, bx), y * FLOW_W + mini(FLOW_W - 1, bx + DEPTH_BLOCK_SIZE)):
+			var step := cur[i + 1] - cur[i - 1]
+			texture += step * step
+	if texture < 4.0 * DEPTH_MIN_BLOCK_TEXTURE:
+```
+
+**21.** Find:
+```gdscript
+	var sad_per_dx := PackedInt32Array()
+	for dx in range(min_dx, max_dx + 1):
+		var best_of_dx := 1 << 30
+```
+Replace with:
+```gdscript
+	var samples := DEPTH_BLOCK_SIZE * DEPTH_BLOCK_SIZE / 2
+	var sad_per_dx := PackedInt32Array()
+	sad_per_dx.resize(max_dx - min_dx + 1)
+	sad_per_dx.fill(1 << 30)
+	# Start with the expected displacement: bad matches can then be aborted after a few rows
+	for step in range(2 * maxi(max_dx - base_dx, base_dx - min_dx) + 1):
+		var dx := base_dx + ((step + 1) / 2 if step & 1 else -step / 2)
+		if dx < min_dx or dx > max_dx:
+			continue
+		var limit := mini(1 << 30, int(best_sad * DEPTH_UNIQUENESS) + samples + 1)
+```
+
+**22.** Find:
+```gdscript
+				if sad >= best_of_dx:
+					break
+			best_of_dx = mini(best_of_dx, sad)
+			if sad < best_sad:
+				best_sad = sad
+				best_dx = dx
+				best_dy = dy
+		sad_per_dx.append(best_of_dx)
+```
+Replace with:
+```gdscript
+				if sad >= limit:
+					break
+			if sad < limit:
+				limit = sad
+				sad_per_dx[dx - min_dx] = sad
+				if sad < best_sad:
+					best_sad = sad
+					best_dx = dx
+					best_dy = dy
+```
+
+**23.** Find:
+```gdscript
+		return Vector4.ZERO
+	var samples := DEPTH_BLOCK_SIZE * DEPTH_BLOCK_SIZE / 2
+	if best_sad > DEPTH_MAX_BLOCK_ERROR * samples:
+```
+Replace with:
+```gdscript
+		return Vector4.ZERO
+	if best_sad > DEPTH_MAX_BLOCK_ERROR * samples:
+```
+
+**24.** Find:
+```gdscript
+			or by + ky < 0 or by + ky + DEPTH_BLOCK_SIZE > FLOW_H - 1
+```
+Replace with:
+```gdscript
+			or by + ky < 0 or by + ky + DEPTH_BLOCK_SIZE > _depth_h - 1
+```
+
+**25.** Find:
+```gdscript
+			if py < 1 or py > FLOW_H - 2:
+```
+Replace with:
+```gdscript
+			if py < 1 or py > _depth_h - 2:
+```
+
+**26.** Find:
+```gdscript
+	var cell_h := float(FLOW_H) / float(DEPTH_GRID_ROWS)
+
+	for gy in range(1, DEPTH_GRID_ROWS - 1):
+		var y0 := maxi(6, int(floor(float(gy) * cell_h)))
+		var y1 := mini(FLOW_H - 7, int(ceil(float(gy + 1) * cell_h)))
+```
+Replace with:
+```gdscript
+	var cell_h := float(_depth_h) / float(_depth_rows)
+
+	for gy in range(1, _depth_rows - 1):
+		var y0 := maxi(6, int(floor(float(gy) * cell_h)))
+		var y1 := mini(_depth_h - 7, int(ceil(float(gy + 1) * cell_h)))
+```
+
+**27.** Find:
+```gdscript
+			if _has_depth_map and _depth_map.size() == DEPTH_GRID_COLS * DEPTH_GRID_ROWS:
+```
+Replace with:
+```gdscript
+			if _has_depth_map and _depth_map.size() == DEPTH_GRID_COLS * _depth_rows:
+```
+
+**28.** Find:
+```gdscript
+			var norm_y := (float(y0 + y1) * 0.5) / float(FLOW_H)
+```
+Replace with:
+```gdscript
+			var norm_y := (float(y0 + y1) * 0.5) / float(_depth_h)
+```
+
+## 2. Functions in `scripts/camera_feed_controller.gd`
+
+Add these functions. If one already exists, replace it completely, including the comment above it.
+Delete `_estimate_parallax_depth`.
+
+```gdscript
+func get_depth_grid_size() -> Vector2i:
+	return Vector2i(DEPTH_GRID_COLS, _depth_rows)
+
+
+func has_depth_estimate() -> bool:
+	return _has_depth_map and _depth_map.size() == DEPTH_GRID_COLS * _depth_rows
 
 
 ## Measures how far each block moved since the keyframe and derives its relative depth.
@@ -256,46 +387,80 @@ func _scroll_depth_map(cur_shift: Vector2) -> void:
 ##
 ## The direction can't be determined from two images alone: this assumes that the camera moves to the
 ## side it turns to, as it's the case for a phone held in front of the body.
-func _estimate_parallax_depth(
+func _start_depth_job(
 	kf_luma: PackedByteArray,
 	cur_luma: PackedByteArray,
 	expected_dx: float,
 	expected_dy: float
-) -> bool:
-	# Focal length in pixels of the reduced image. The field of view applies to the long image side.
-	var focal := 0.5 * maxf(_depth_image_size.x, _depth_image_size.y) / tan(0.5 * maxf(0.1, fov_x_rad))
-	var fx := focal * float(FLOW_W) / _depth_image_size.x
-	var fy := focal * float(FLOW_H) / _depth_image_size.y
-
+) -> void:
 	# Compensate for the auto exposure of the camera, using the part visible in both images
 	var base_dx := roundi(expected_dx)
 	var base_dy := roundi(expected_dy)
 	var sum_diff := 0
 	var count := 0
-	for y in range(maxi(0, base_dy), mini(FLOW_H, FLOW_H + base_dy), 2):
+	for y in range(maxi(0, base_dy), mini(_depth_h, _depth_h + base_dy), 2):
 		for x in range(maxi(0, base_dx), mini(FLOW_W, FLOW_W + base_dx), 2):
 			sum_diff += cur_luma[y * FLOW_W + x] - kf_luma[(y - base_dy) * FLOW_W + x - base_dx]
 			count += 1
-	var bias := roundi(float(sum_diff) / float(maxi(1, count)))
+	_depth_job_steps = Vector2i.ZERO
+	_depth_job = {
+		"kf": kf_luma,
+		"cur": cur_luma,
+		"dx": base_dx,
+		"dy": base_dy,
+		"direction": signf(expected_dx),
+		"bias": roundi(float(sum_diff) / float(maxi(1, count))),
+		"next": 0,
+		"cells": PackedInt32Array(),
+		"matches": PackedVector4Array(),
+	}
 
-	var cells: Array[int] = []
+
+## Matches the next blocks. Returns true if the measurement is complete and has updated the depth map.
+func _continue_depth_job() -> bool:
+	var kf_luma: PackedByteArray = _depth_job["kf"]
+	var cur_luma: PackedByteArray = _depth_job["cur"]
+	var cells: PackedInt32Array = _depth_job["cells"]
+	var matches: PackedVector4Array = _depth_job["matches"]
+	var first: int = _depth_job["next"]
+	var last := mini(first + DEPTH_BLOCKS_PER_FRAME, DEPTH_GRID_COLS * _depth_rows)
+	for idx in range(first, last):
+		var m := _match_depth_block(
+			kf_luma, cur_luma, idx % DEPTH_GRID_COLS * DEPTH_BLOCK_SIZE, idx / DEPTH_GRID_COLS * DEPTH_BLOCK_SIZE,
+			_depth_job["dx"], _depth_job["dy"], _depth_job["bias"]
+		)
+		if m.z > 0.0:
+			cells.append(idx)
+			matches.append(m)
+	_depth_job["cells"] = cells
+	_depth_job["matches"] = matches
+	_depth_job["next"] = last
+	if last < DEPTH_GRID_COLS * _depth_rows:
+		return false
+	var direction: float = _depth_job["direction"]
+	_depth_job = {}
+	return _update_depth_from_matches(cells, matches, direction)
+
+
+func _update_depth_from_matches(cells: PackedInt32Array, matches: PackedVector4Array, direction: float) -> bool:
+	if cells.size() < DEPTH_MIN_CELLS:
+		return false
+	# Focal length in pixels of the reduced image. The field of view applies to the long image side.
+	var focal := 0.5 * maxf(_depth_image_size.x, _depth_image_size.y) / tan(0.5 * maxf(0.1, fov_x_rad))
+	var fx := focal * float(FLOW_W) / _depth_image_size.x
+	var fy := focal * float(_depth_h) / _depth_image_size.y
 	var pos: Array[Vector2] = [] # Normalized image position, halfway between both frames
 	var flow: Array[Vector2] = [] # Displacement in normalized coordinates
 	var weights: Array[Vector2] = [] # An edge only reveals the motion across it
-	for gy in range(DEPTH_GRID_ROWS):
-		for gx in range(DEPTH_GRID_COLS):
-			var bx := gx * DEPTH_BLOCK_SIZE
-			var by := gy * DEPTH_BLOCK_SIZE
-			var m := _match_depth_block(kf_luma, cur_luma, bx, by, base_dx, base_dy, bias)
-			if m.z <= 0.0:
-				continue
-			var center := Vector2(bx, by) + Vector2.ONE * (DEPTH_BLOCK_SIZE * 0.5) - Vector2(m.x, m.y) * 0.5
-			cells.append(gy * DEPTH_GRID_COLS + gx)
-			pos.append(Vector2((center.x - FLOW_W * 0.5) / fx, (center.y - FLOW_H * 0.5) / fy))
-			flow.append(Vector2(m.x / fx, m.y / fy))
-			weights.append(Vector2(m.z, m.w))
-	if cells.size() < DEPTH_MIN_CELLS:
-		return false
+	for i in range(cells.size()):
+		var m := matches[i]
+		var center := (
+			Vector2(cells[i] % DEPTH_GRID_COLS, cells[i] / DEPTH_GRID_COLS) * DEPTH_BLOCK_SIZE
+			+ Vector2.ONE * (DEPTH_BLOCK_SIZE * 0.5) - Vector2(m.x, m.y) * 0.5
+		)
+		pos.append(Vector2((center.x - FLOW_W * 0.5) / fx, (center.y - _depth_h * 0.5) / fy))
+		flow.append(Vector2(m.x / fx, m.y / fy))
+		weights.append(Vector2(m.z, m.w))
 
 	# Common motion: turn (yaw, pitch, roll), sideways / vertical movement, and zoom
 	var model := PackedFloat64Array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
@@ -313,8 +478,10 @@ func _estimate_parallax_depth(
 				# Blocks at other distances don't follow the common motion: reduce their influence
 				w.x /= 1.0 + pow(residual[i].x * fx / DEPTH_FIT_OUTLIER_PX, 2.0)
 				w.y /= 1.0 + pow(residual[i].y * fy / DEPTH_FIT_OUTLIER_PX, 2.0)
-			# Zoom is only fitted vertically. Horizontally, it looks like a wall seen at an angle.
-			_add_equation(normal, [1.0 + p.x * p.x, p.x * p.y, p.y, 1.0, 0.0, 0.0], flow[i].x - model[5] * p.x, w.x)
+			# Pitch, roll and zoom are only fitted vertically. Horizontally, they look like depth: the
+			# floor gets closer towards the bottom of the image, just like a rolled image moves there.
+			var other := model[1] * p.x * p.y + model[2] * p.y + model[5] * p.x
+			_add_equation(normal, [1.0 + p.x * p.x, 0.0, 0.0, 1.0, 0.0, 0.0], flow[i].x - other, w.x)
 			_add_equation(normal, [p.x * p.y, 1.0 + p.y * p.y, -p.x, 0.0, 1.0, p.y], flow[i].y, w.y)
 		model = _solve_normal_equations(normal)
 		for i in range(cells.size()):
@@ -325,7 +492,6 @@ func _estimate_parallax_depth(
 			)
 
 	# Parallax in pixels, positive = moved more than the average = closer
-	var direction := signf(expected_dx)
 	var parallax: Array[float] = []
 	var noise: Array[float] = []
 	for i in range(cells.size()):
@@ -348,8 +514,27 @@ func _estimate_parallax_depth(
 		_depth_confidence[i] *= DEPTH_CONFIDENCE_DECAY if _depth_has_parallax else DEPTH_CONFIDENCE_FADE
 	if not _depth_has_parallax or not clear or spread < DEPTH_KEEP_PARALLAX_PX:
 		return false
+	var by_cell := {}
 	for i in range(cells.size()):
-		var idx := cells[i]
+		by_cell[Vector2i(cells[i] % DEPTH_GRID_COLS, cells[i] / DEPTH_GRID_COLS)] = parallax[i]
+	for i in range(cells.size()):
+		# A single block that differs from all of its neighbours is a wrong match
+		var cell := Vector2i(cells[i] % DEPTH_GRID_COLS, cells[i] / DEPTH_GRID_COLS)
+		var closest := INF
+		var neighbours := 0
+		for ny in range(cell.y - 1, cell.y + 2):
+			for nx in range(cell.x - 1, cell.x + 2):
+				var other := Vector2i(nx, ny)
+				if other != cell and by_cell.has(other):
+					closest = minf(closest, absf(float(by_cell[other]) - parallax[i]))
+					neighbours += 1
+		if neighbours < 2 or closest > DEPTH_MAX_NEIGHBOUR_STEP * spread:
+			continue
+		var gx := cell.x + _depth_job_steps.x
+		var gy := cell.y + _depth_job_steps.y
+		if gx < 0 or gx >= DEPTH_GRID_COLS or gy < 0 or gy >= _depth_rows:
+			continue
+		var idx := gy * DEPTH_GRID_COLS + gx
 		var depth_val := clampf((near_px - parallax[i]) / spread, 0.0, 1.0)
 		if _depth_confidence[idx] <= 0.05:
 			_depth_map[idx] = depth_val
@@ -357,145 +542,31 @@ func _estimate_parallax_depth(
 			_depth_map[idx] = lerpf(_depth_map[idx], depth_val, DEPTH_SMOOTH_ALPHA)
 		_depth_confidence[idx] = minf(1.0, _depth_confidence[idx] + 0.35)
 	return true
+```
 
+## 3. Edits in `scripts/ar_scan_overlay.gd`
 
-## Displacement of a block since the keyframe with sub-pixel accuracy (x, y), and how reliable it is
-## horizontally (z) and vertically (w). z is 0 if the block can't be matched.
-static func _match_depth_block(
-	kf: PackedByteArray,
-	cur: PackedByteArray,
-	bx: int,
-	by: int,
-	base_dx: int,
-	base_dy: int,
-	bias: int
-) -> Vector4:
-	# Near objects move further than the average, far ones less
-	var dir := signi(base_dx)
-	var from_dx := base_dx - (DEPTH_SEARCH_FAR_PX if dir >= 0 else DEPTH_SEARCH_NEAR_PX)
-	var to_dx := base_dx + (DEPTH_SEARCH_NEAR_PX if dir >= 0 else DEPTH_SEARCH_FAR_PX)
-	# The block has to be inside of the keyframe, including a border of one pixel for the gradients
-	var min_dx := maxi(from_dx, bx + DEPTH_BLOCK_SIZE + 1 - FLOW_W)
-	var max_dx := mini(to_dx, bx - 1)
-	var min_dy := maxi(base_dy - DEPTH_SEARCH_VERT_PX, by + DEPTH_BLOCK_SIZE + 1 - FLOW_H)
-	var max_dy := mini(base_dy + DEPTH_SEARCH_VERT_PX, by - 1)
-	if base_dx - 2 < min_dx or base_dx + 2 > max_dx or min_dy > max_dy:
-		return Vector4.ZERO
+**1.** Find:
+```gdscript
+				# Keep overlay clearly transparent so live camera & mosquitos remain easy to see
+				col.a = lerpf(0.16, 0.44, conf)
+```
+Replace with:
+```gdscript
+				# Only cells with a measurement are colored, the camera and mosquitos stay visible below
+				col.a = lerpf(0.35, 0.60, conf) if conf > 0.15 else 0.0
+```
 
-	var best_dx := 0
-	var best_dy := 0
-	var best_sad := 1 << 30
-	var sad_per_dx := PackedInt32Array()
-	for dx in range(min_dx, max_dx + 1):
-		var best_of_dx := 1 << 30
-		for dy in range(min_dy, max_dy + 1):
-			var sad := 0
-			for y in range(DEPTH_BLOCK_SIZE):
-				var row := (by + y) * FLOW_W + bx
-				var row_kf := row - dy * FLOW_W - dx
-				for x in range(y & 1, DEPTH_BLOCK_SIZE, 2):
-					sad += absi(cur[row + x] - kf[row_kf + x] - bias)
-				if sad >= best_of_dx:
-					break
-			best_of_dx = mini(best_of_dx, sad)
-			if sad < best_sad:
-				best_sad = sad
-				best_dx = dx
-				best_dy = dy
-		sad_per_dx.append(best_of_dx)
-	# A minimum at the border of the search range isn't a real minimum
-	if best_dx == min_dx or best_dx == max_dx:
-		return Vector4.ZERO
-	var samples := DEPTH_BLOCK_SIZE * DEPTH_BLOCK_SIZE / 2
-	if best_sad > DEPTH_MAX_BLOCK_ERROR * samples:
-		return Vector4.ZERO
-	# Ambiguous if a different displacement matches almost as well
-	for i in range(sad_per_dx.size()):
-		if absi(min_dx + i - best_dx) >= 3 and sad_per_dx[i] < best_sad * DEPTH_UNIQUENESS + samples:
-			return Vector4.ZERO
-
-	# Sub-pixel refinement with Lucas-Kanade steps within the block
-	var shift := Vector2(best_dx, best_dy)
-	var xx := 0.0
-	var yy := 0.0
-	for iteration in range(2):
-		var kx := floori(-shift.x)
-		var ky := floori(-shift.y)
-		var ax := -shift.x - kx
-		var ay := -shift.y - ky
-		if (
-			bx + kx < 1 or bx + kx + DEPTH_BLOCK_SIZE + 1 > FLOW_W - 1
-			or by + ky < 0 or by + ky + DEPTH_BLOCK_SIZE > FLOW_H - 1
-		):
-			break
-		var w00 := (1.0 - ax) * (1.0 - ay)
-		var w10 := ax * (1.0 - ay)
-		var w01 := (1.0 - ax) * ay
-		var w11 := ax * ay
-		xx = 0.0
-		yy = 0.0
-		var xy := 0.0
-		var xe := 0.0
-		var ye := 0.0
-		for y in range(DEPTH_BLOCK_SIZE):
-			var py := by + y
-			if py < 1 or py > FLOW_H - 2:
-				continue
-			for x in range(DEPTH_BLOCK_SIZE):
-				var px := bx + x
-				if px < 1 or px > FLOW_W - 2:
-					continue
-				var i := py * FLOW_W + px
-				var j := i + ky * FLOW_W + kx
-				var e := (
-					float(cur[i] - bias) - w00 * kf[j] - w10 * kf[j + 1]
-					- w01 * kf[j + FLOW_W] - w11 * kf[j + FLOW_W + 1]
-				)
-				var grad_x := 0.5 * float(cur[i + 1] - cur[i - 1])
-				var grad_y := 0.5 * float(cur[i + FLOW_W] - cur[i - FLOW_W])
-				xx += grad_x * grad_x
-				yy += grad_y * grad_y
-				xy += grad_x * grad_y
-				xe += grad_x * e
-				ye += grad_y * e
-		if xx < DEPTH_MIN_BLOCK_TEXTURE:
-			return Vector4.ZERO # No vertical structure, horizontal motion is unknown
-		var reg := 0.1 * DEPTH_MIN_BLOCK_TEXTURE
-		var det := (xx + reg) * (yy + reg) - xy * xy
-		shift.x -= ((yy + reg) * xe - xy * ye) / det
-		shift.y -= ((xx + reg) * ye - xy * xe) / det
-	if xx <= 0.0 or absf(shift.x - best_dx) > 1.2 or absf(shift.y - best_dy) > 1.5:
-		return Vector4.ZERO
-	return Vector4(shift.x, shift.y, 1.0, clampf(yy / (4.0 * DEPTH_MIN_BLOCK_TEXTURE), 0.05, 1.0))
-
-
-## Adds one weighted equation (coefficients * parameters = value) to the least-squares system.
-static func _add_equation(normal: PackedFloat64Array, coeff: Array[float], value: float, weight: float) -> void:
-	for r in range(6):
-		var c := coeff[r] * weight
-		if c == 0.0:
-			continue
-		for k in range(6):
-			normal[r * 7 + k] += c * coeff[k]
-		normal[r * 7 + 6] += c * value
-
-
-## Gaussian elimination. The matrix is always positive definite because of the prior.
-static func _solve_normal_equations(m: PackedFloat64Array) -> PackedFloat64Array:
-	for col in range(6):
-		for r in range(col + 1, 6):
-			var f := m[r * 7 + col] / m[col * 7 + col]
-			for k in range(col, 7):
-				m[r * 7 + k] -= f * m[col * 7 + k]
-	var result := PackedFloat64Array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
-	for r in range(5, -1, -1):
-		var v := m[r * 7 + 6]
-		for k in range(r + 1, 6):
-			v -= m[r * 7 + k] * result[k]
-		result[r] = v / m[r * 7 + r]
-	return result
+**2.** Find:
+```gdscript
+	# Smooth bilinear-interpolated transparent depth estimation heatmap
+```
+Replace with:
+```gdscript
+	# Transparent depth estimation heatmap. Sharp cells show what was really measured
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 ```
 
 ## When done
 
-This is the end of the prompt; if the last function is incomplete, stop and tell me. Check that the project loads without script errors, and confirm that all edits were applied exactly. Treat this version as the current state and don't regenerate it in later updates.
+This is the end of the prompt; if this section is missing, stop and tell me. Check that the project loads without script errors, and confirm that all edits were applied exactly. Treat this version as the current state and don't regenerate it in later updates.

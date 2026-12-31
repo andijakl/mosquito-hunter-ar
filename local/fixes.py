@@ -17,9 +17,11 @@ ROOT = Path(__file__).resolve().parent.parent
 PROMPT = (ROOT / "pillowfort-prompt.md").read_text(encoding="utf-8")
 DEPTH_PROMPT = (ROOT / "pillowfort-prompt-depth.md").read_text(encoding="utf-8")
 UI_PROMPT = (ROOT / "pillowfort-prompt-ui.md").read_text(encoding="utf-8")
+DEPTH_CAMERA, DEPTH_OVERLAY = DEPTH_PROMPT.split("\n## 3. ")
 UI_ARENA, UI_TITLE = UI_PROMPT.split("\n## 2. ")
 CAMERA = ROOT / "scripts/camera_feed_controller.gd"
 ARENA = ROOT / "scripts/game_arena.gd"
+OVERLAY = ROOT / "scripts/ar_scan_overlay.gd"
 TITLE = ROOT / "scripts/title_screen.gd"
 CODE = r"```gdscript\n(.*?)\n```"
 FUNC = r"(?m)^(?:static )?func "
@@ -49,7 +51,7 @@ def contains_lines(text, wanted):
 
 
 def handle_edits(code, prompt, expected, prefix, report):
-    pattern = (r"\*\*([A-Z])\.\*\*(?:(?!\*\*[A-Z]\.\*\*).)*?Find:\n" + CODE + r"\nReplace with:\n" + CODE)
+    pattern = (r"\*\*([A-Z]|\d+)\.\*\*(?:(?!\*\*(?:[A-Z]|\d+)\.\*\*).)*?Find:\n" + CODE + r"\nReplace with:\n" + CODE)
     edits = re.findall(pattern, prompt, re.S)
     if len(edits) != expected:
         sys.exit("Prompt file: expected %d find/replace edits, found %d" % (expected, len(edits)))
@@ -101,14 +103,17 @@ def main():
     print(CAMERA.relative_to(ROOT))
     code = handle_edits(CAMERA.read_text(encoding="utf-8"), PROMPT, 10, "", report)
     code = handle_functions(code, block(r"\*\*L\.\*\*") + "\n\n\n" + block(r"\*\*M\.\*\*"), report)
-    code = handle_edits(code, DEPTH_PROMPT, 13, "depth ", report)
-    code = handle_functions(code, re.search(r"## 2\. Functions.*?" + CODE, DEPTH_PROMPT, re.S).group(1), report)
+    code = handle_edits(code, DEPTH_CAMERA, 28, "depth ", report)
+    code = handle_functions(code, re.search(r"## 2\. Functions.*?" + CODE, DEPTH_CAMERA, re.S).group(1), report)
     for name in re.findall(r"`(\w+)`", re.search(r"\nDelete (.*?)\.", DEPTH_PROMPT).group(1)):
         if name in functions(code):
             code = code.replace("".join(functions(code)[name]), "", 1)
             report("missing", "removal of " + name)
     code = re.sub(r"\n{4,}", "\n\n\n", code).rstrip("\n") + "\n"
     results[CAMERA] = code
+    print(OVERLAY.relative_to(ROOT))
+    results[OVERLAY] = handle_edits(OVERLAY.read_text(encoding="utf-8"), DEPTH_OVERLAY, 2, "depth display ", report)
+
     print(ARENA.relative_to(ROOT))
     code = handle_functions(ARENA.read_text(encoding="utf-8"), block("Replace the function `_on_camera_motion_delta`"), report)
     code = handle_edits(code, UI_ARENA, 2, "ui ", report)
